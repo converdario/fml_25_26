@@ -1,0 +1,2769 @@
+================================================================================
+FOUNDATIONS OF MACHINE LEARNING (FML 25/26) - CODICE DI RIFERIMENTO CONSOLIDATO
+================================================================================
+
+SCOPO DEL DOCUMENTO (ISTRUZIONI PER GEMINI):
+Questo file raccoglie tutte le strutture di codice, classi, funzioni di utilità,
+pipeline e convenzioni di programmazione usate nei progetti del repository
+`fml_25_26` (FML_01 -> FML_11 + torch_hands_on).
+Usalo come riferimento stilistico e strutturale per correggere esercizi,
+proporre soluzioni coerenti con il corso e verificare la correttezza delle
+implementazioni (sia "from scratch" in NumPy che con Scikit-Learn e PyTorch).
+
+I file duplicati o quasi identici presenti in più cartelle sono stati
+deduplicati mantenendo sempre la versione più completa e documentata.
+
+--------------------------------------------------------------------------------
+INDICE DELLE SEZIONI E MAPPA DI DEDUPLICAZIONE
+--------------------------------------------------------------------------------
+1. METRICHE DI VALUTAZIONE E UTILITY
+   1.1 Regression Evaluation (from scratch)
+       Fonte: FML_01/evaluation.py
+       [Sostituisce duplicati: FML_02/regression_metrics.py, FML_03/evaluation.py, FML_03/regression_metrics.py]
+   1.2 RegressionMetrics (variante per Reti Neurali con .squeeze())
+       Fonte: FML_06/regression_metrics.py
+   1.3 ClassificationMetrics (from scratch)
+       Fonte: FML_02/classification_metrics.py
+       [Sostituisce duplicati: FML_05/classification_metrics.py, FML_07/classification_metrics.py]
+   1.4 ClassificationMetrics per Anomaly Detection (delta su GMM + threshold)
+       Fonte: FML_08/classification_metrics.py
+   1.5 Plot 3D e Contour del Gradient Descent (plot_theta_gd)
+       Fonte: FML_01/utilities.py
+       [Sostituisce duplicati: FML_02/utilities.py, FML_03/utilities.py]
+   1.6 EDA, Outlier Hunt (multi-colonna) e Learning Curve
+       Fonte: FML_10/utils.py
+   1.7 Outlier Hunt (singola colonna)
+       Fonte: torch_hands_on/utils.py
+
+2. REGRESSIONE LINEARE, POLINOMIALE ED EQUAZIONE NORMALE (FROM SCRATCH)
+   2.1 Classe LinearRegression completa (Full-Batch, L2 Reg, Mini-Batch, SGD)
+       Fonte: FML_03/linear_regression.py
+       [Estende/sostituisce: FML_01/linear_regression.py, FML_02/linear_regression.py]
+   2.2 Regressione Lineare Univariata + Contour Plot di J(theta)
+       Fonte: FML_01/01_univariate.py
+   2.3 Regressione Polinomiale
+       Fonte: FML_01/02_polynomial.py
+   2.4 Regressione Lineare Multivariata (con Regolarizzazione / Mini-Batch / Full-Batch)
+       Fonte: FML_03/03_multivariate_reg.py
+       [Consolida: FML_01/03_multivariate.py, FML_02/01_multivariate.py]
+   2.5 Equazione Normale (Normal Equation)
+       Fonte: FML_01/04_normal.py
+
+3. REGRESSIONE LOGISTICA (FROM SCRATCH E SCIKIT-LEARN) + PIPELINE & GRID SEARCH
+   3.1 Classe LogisticRegression (from scratch)
+       Fonte: FML_02/logistic_regression.py
+   3.2 Main Logistic Regression (from scratch)
+       Fonte: FML_02/02_main_logistic.py
+   3.3 Classificazione base con Scikit-Learn (train_test_split, StandardScaler/RobustScaler)
+       Fonte: FML_02/03_scikit.py [Consolida: FML_07/Sklearn_Base.py]
+   3.4 Hyperparameter Tuning con GridSearchCV (Scikit-Learn)
+       Fonte: FML_03/02_grid.py
+       [Sostituisce duplicati: FML_04/02_grid.py, FML_07/Sklearn_Grid.py]
+   3.5 Pipeline con SimpleImputer, ColumnTransformer e GridSearchCV
+       Fonte: FML_07/Sklearn_Pipeline_Grid.py
+
+4. PREPROCESSING E FEATURE SELECTION
+   4.1 Preprocessing tabellare completo (NaN, duplicati, categoriche, correlazione, scaling selettivo)
+       Fonte: FML_03/01_preprocessing.py [Sostituisce duplicato: FML_04/01_preprocessing.py]
+   4.2 Feature Selection con Entropia e Information Gain (from scratch)
+       Fonte: FML_04/03_information_gain.py
+
+5. RETI NEURALI DA ZERO (NUMPY)
+   5.1 Rete Neurale per Classificazione Binaria (from scratch con L2)
+       Fonte: FML_05/classification_nn.py
+   5.2 Main Classificazione NN (from scratch)
+       Fonte: FML_05/main_classification.py
+   5.3 Rete Neurale per Regressione (differenze rispetto a Classificazione NN)
+       Fonte: FML_06/regression_nn.py
+   5.4 Main Regressione NN (from scratch)
+       Fonte: FML_06/main_regression.py
+
+6. MODELLI SUPERVISIONATI SCIKIT-LEARN (SVM, DECISION TREE, RANDOM FOREST)
+   6.1 Support Vector Machine (SVC) con scaling solo su feature continue
+       Fonte: FML_06/SVM.py
+   6.2 Decision Tree Classifier (stratify, overfitting check, plot_tree)
+       Fonte: FML_07/decision_tree_classifier.py
+   6.3 Decision Tree con GridSearchCV
+       Fonte: FML_07/decision_tree_classifier_grid.py
+   6.4 Random Forest Classifier
+       Fonte: FML_07/random_forest_classifier.py
+
+7. CLUSTERING E ANOMALY DETECTION
+   7.1 Classe KMeans (from scratch, versione documentata)
+       Fonte: FML_09/kmeans.py [Sostituisce: FML_07/kmeans.py, FML_08/kmeans.py]
+   7.2 Classe KMedoids (from scratch, versione documentata)
+       Fonte: FML_09/kmedoids.py [Sostituisce: FML_08/kmedoids.py]
+   7.3 Elbow Method (WCSS), Silhouette Score, K-Means, K-Medoids e DBSCAN
+       Fonte: FML_09/wcss_dbscan.py
+       [Integra e sostituisce: FML_07/clustering.py, FML_08/clustering.py]
+   7.4 Anomaly Detection con Gaussian Mixture Model (GMM) e t-SNE
+       Fonte: FML_08/anomaly.py
+
+8. RIDUZIONE DELLA DIMENSIONALITÀ, K-FOLD MANUALE E PIPELINE AVANZATE
+   8.1 EDA + PCA + StratifiedKFold + GridSearchCV (SVC) + Learning Curve
+       Fonte: FML_10/main_pca.py
+   8.2 Variante con KernelPCA (calcolo varianza spiegata)
+       Fonte: FML_10/main_kernel.py
+   8.3 K-Fold Cross-Validation manuale (cross_val_generator) + Grid Search manuale
+       Fonte: FML_10/main_pca_kfold.py
+   8.4 Pipeline Sequential (StandardScaler -> PCA -> SVC) + GridSearchCV
+       Fonte: FML_10/main_pipeline.py
+
+9. PYTORCH (FONDAMENTI, RETI TABELLARI, K-FOLD, AUTOENCODER + EMBEDDING)
+   9.1 Fondamenti PyTorch: Tensori, Device, Autograd, MLP Classificazione e Training Loop
+       Fonte: FML_06/PyTorch_Fundamentals_FML.ipynb (codice estratto e pulito)
+   9.2 Classe NN (nn.Module) per Regressione Tabellare con fit() integrato
+       Fonte: torch_hands_on/nn.py
+   9.3 Main PyTorch Tabellare: LabelEncoder, Outlier Hunt, StandardScaler e K-Fold Tuning
+       Fonte: torch_hands_on/main.py
+   9.4 Classe Autoencoder (nn.Module) con encode() e decode()
+       Fonte: FML_11/autoencoder.py
+   9.5 Main Autoencoder su FashionMNIST (DataLoader) + Estrazione Embedding per SVC
+       Fonte: FML_11/main.py
+
+
+================================================================================
+SEZIONE 1: METRICHE DI VALUTAZIONE E UTILITY
+================================================================================
+
+--------------------------------------------------------------------------------
+1.1 Regression Evaluation (from scratch)
+Fonte: FML_01/evaluation.py
+Duplicati rimossi: FML_02/regression_metrics.py, FML_03/evaluation.py, FML_03/regression_metrics.py
+--------------------------------------------------------------------------------
+```python
+import numpy as np
+
+np.random.seed(123)
+
+class Evaluation:
+
+    def __init__(self, model):
+        self._model = model
+
+    def compute_performance(self, X, y):
+        """
+        compute performance for linear regression model
+        :param X: test sample with shape (m, n_features)
+        :param y: ground truth (correct) target values shape (m,)
+        :return: a dictionary with name of specific metric as key and specific performance as value
+        """
+        preds = self._model.predict(X)
+
+        mae = self._mean_absolute_error(preds, y)
+        mape = self._mean_absolute_percentage_error(preds, y)
+        mpe = self._mean_percentage_error(preds, y)
+        mse = self._mean_squared_error(preds, y)
+        rmse = self._root_mean_squared_error(preds, y)
+        r2 = self._r_2(preds, y)
+        return {'mae': mae, 'mape': mape, 'mpe': mpe, 'mse': mse, 'rmse': rmse, 'r2': r2}
+
+    def _mean_absolute_error(self, pred, y):
+        output_errors = np.abs(pred - y)
+        return np.average(output_errors)
+
+    def _mean_squared_error(self, pred, y):
+        output_errors = (pred - y) ** 2
+        return np.average(output_errors)
+
+    def _root_mean_squared_error(self, pred, y):
+        return np.sqrt(self._mean_squared_error(pred, y))
+
+    def _mean_absolute_percentage_error(self, pred, y):
+        output_errors = np.abs((pred - y) / y)
+        return np.average(output_errors)
+
+    def _mean_percentage_error(self, pred, y):
+        output_errors = (pred - y) / y
+        return np.average(output_errors) * 100
+
+    def _r_2(self, pred, y):
+        sst = np.sum((y - y.mean()) ** 2)
+        ssr = np.sum((pred - y) ** 2)
+
+        r2 = 1 - (ssr / sst)
+        return r2
+```
+
+--------------------------------------------------------------------------------
+1.2 RegressionMetrics (variante per Reti Neurali con .squeeze())
+Fonte: FML_06/regression_metrics.py
+Nota: differisce da Evaluation per il nome della classe, uso di `.squeeze()` sulle
+predizioni della NN e moltiplicazione `* 100` in MAPE.
+--------------------------------------------------------------------------------
+```python
+import numpy as np
+
+np.random.seed(123)
+
+class RegressionMetrics:
+    def __init__(self, model):
+        self.model = model
+
+    def compute_performance(self, X, y):
+        preds = self.model.predict(X).squeeze()
+
+        mae = (self.mean_absolute_error(preds, y))
+        mape = self.mean_absolute_percentage_error(preds, y)
+        mpe = self.mean_percentage_error(preds, y)
+        mse = self.mean_squared_error(preds, y)
+        rmse = self.root_mean_squared_error(preds, y)
+        r2 = self.r_2(preds, y)
+        return {'mae': mae, 'mape': mape, 'mpe': mpe,
+                'mse': mse, 'rmse': rmse, 'r2': r2}
+
+    def mean_absolute_error(self, preds, y):
+        output_errors = np.abs(preds - y)
+        return np.average(output_errors)
+
+    def mean_squared_error(self, preds, y):
+        output_errors = (preds - y) ** 2
+        return np.average(output_errors)
+
+    def root_mean_squared_error(self, preds, y):
+        return np.sqrt(self.mean_squared_error(preds, y))
+
+    def mean_absolute_percentage_error(self, preds, y):
+        output_errors = np.abs((preds - y) / y)
+        return np.average(output_errors) * 100
+
+    def mean_percentage_error(self, preds, y):
+        output_errors = (preds - y) / y
+        return np.average(output_errors) * 100
+
+    def r_2(self, preds, y):
+        sst = np.sum((y - y.mean()) ** 2)
+        ssr = np.sum((preds - y) ** 2)
+        r2 = 1 - (ssr / sst)
+        return r2
+```
+
+--------------------------------------------------------------------------------
+1.3 ClassificationMetrics (from scratch)
+Fonte: FML_02/classification_metrics.py
+Duplicati rimossi: FML_05/classification_metrics.py, FML_07/classification_metrics.py
+--------------------------------------------------------------------------------
+```python
+import numpy as np
+
+
+class ClassificationMetrics:
+    def __init__(self, y, pred):
+        self.y = y
+        self.pred = pred
+
+        self.cm = self.confusion_matrix()
+        self.tn = self.cm[0, 0]
+        self.fp = self.cm[0, 1]
+        self.fn = self.cm[1, 0]
+        self.tp = self.cm[1, 1]
+
+    def compute_errors(self):
+        return {
+            "confusion_matrix": self.cm,
+            "accuracy": self.accuracy(),
+            "error_rate": self.error_rate(),
+            "precision": self.precision(),
+            "recall": self.recall(),
+            "fn_rate": self.fn_rate(),
+            "specificity": self.specificity(),
+            "fp_rate": self.fp_rate(),
+            "f1_score": self.f1_score(),
+        }
+
+    def confusion_matrix(self):
+        m = len(self.y)
+        tp, tn, fp, fn = 0, 0, 0, 0
+
+        for i in range(m):
+            if self.pred[i] == self.y[i]:
+                if self.pred[i] == 0:
+                    tn += 1
+                else:
+                    tp += 1
+            else:
+                if self.pred[i] == 0:
+                    fn += 1
+                else:
+                    fp += 1
+
+        return np.array([[tn, fp], [fn, tp]])
+
+    def accuracy(self):
+        return (self.tp + self.tn) / self.cm.sum()
+
+    def error_rate(self):
+        return 1 - self.accuracy()
+
+    def precision(self):
+        return self.tp / (self.tp + self.fp)
+
+    def recall(self):
+        return self.tp / (self.tp + self.fn)
+
+    def fn_rate(self):
+        return 1 - self.recall()
+
+    def specificity(self):
+        return self.tn / (self.tn + self.fp)
+
+    def fp_rate(self):
+        return 1 - self.specificity()
+
+    def f1_score(self):
+        precision = self.precision()
+        recall = self.recall()
+
+        return 2 * (precision * recall) / (precision + recall)
+```
+
+--------------------------------------------------------------------------------
+1.4 ClassificationMetrics per Anomaly Detection (delta su GMM + threshold)
+Fonte: FML_08/classification_metrics.py
+Nota: i metodi accuracy, error_rate, precision, recall, fn_rate, specificity,
+fp_rate, f1_score sono identici alla Sezione 1.3. Cambiano __init__,
+compute_performance e la firma di confusion_matrix(preds, y).
+--------------------------------------------------------------------------------
+```python
+class ClassificationMetrics:
+    def __init__(self, model):
+        self.model = model
+        self.cm = None
+        self.tn = None
+        self.fp = None
+        self.fn = None
+        self.tp = None
+
+    def compute_performance(self, X, y, tresh):
+        preds = self.model.weights_.dot(self.model.predict_proba(X).T) < tresh
+        self.cm = self.confusion_matrix(preds, y)
+        self.tn = self.cm[0, 0]
+        self.fp = self.cm[0, 1]
+        self.fn = self.cm[1, 0]
+        self.tp = self.cm[1, 1]
+
+        return {
+            "confusion_matrix": self.cm,
+            "accuracy": self.accuracy(),
+            "error_rate": self.error_rate(),
+            "precision": self.precision(),
+            "recall": self.recall(),
+            "fn_rate": self.fn_rate(),
+            "specificity": self.specificity(),
+            "fp_rate": self.fp_rate(),
+            "f1_score": self.f1_score(),
+        }
+
+    def confusion_matrix(self, preds, y):
+        # Stessa logica di Sezione 1.3 usando preds e y passati come argomenti
+        ...
+```
+
+--------------------------------------------------------------------------------
+1.5 Plot 3D e Contour del Gradient Descent (plot_theta_gd)
+Fonte: FML_01/utilities.py
+Duplicati rimossi: FML_02/utilities.py, FML_03/utilities.py
+--------------------------------------------------------------------------------
+```python
+import matplotlib.pyplot as plt
+import numpy as np
+
+
+def plot_theta_gd(X, y, model, cost_history, theta_history, index_t0=0, index_t1=1):
+
+    T0, T1 = np.linspace(theta_history[:, index_t0].min(), theta_history[:, index_t0].max(), 100), \
+        np.linspace(theta_history[:, index_t1].min(), theta_history[:, index_t1].max(), 100)
+
+    idx = np.random.randint(1000, size=100)
+    zs = []
+    for i, t0 in enumerate(T0):
+        for q, t1 in enumerate(T1):
+            model.theta[0] = t0
+            model.theta[1] = t1
+            h = X.dot(model.theta)
+            j = (h - y)
+            J = j.dot(j) / 2 / (len(X))
+            zs.append(J)
+    T0, T1 = np.meshgrid(T0, T1)
+    Z = np.array(zs).reshape(T0.shape)
+
+    anglesx = np.array(theta_history[:, index_t0])[1:] - np.array(theta_history[:, index_t0])[:-1]
+    anglesy = np.array(theta_history[:, index_t1])[1:] - np.array(theta_history[:, index_t1])[:-1]
+
+    fig = plt.figure(figsize=(16, 8))
+
+    ax = fig.add_subplot(1, 2, 1, projection='3d')
+    ax.plot_surface(T0, T1, Z, rstride=5, cstride=5, cmap='jet', alpha=0.5)
+    ax.plot(theta_history[:, index_t0], theta_history[:, index_t1], cost_history, marker='*',
+            color='r', alpha=.4, label='Gradient descent')
+
+    ax.set_xlabel('theta 0')
+    ax.set_ylabel('theta 1')
+    ax.set_zlabel('Cost function')
+    ax.set_title('Gradient descent: Root at {}'.format(model.theta.ravel()))
+    ax.view_init(45, 45)
+
+    ax = fig.add_subplot(1, 2, 2)
+    ax.contour(T0, T1, Z, 70, cmap='jet')
+    ax.quiver(theta_history[:, index_t0][:-1], theta_history[:, index_t1][:-1], anglesx, anglesy,
+              scale_units='xy', angles='xy', scale=1, color='r', alpha=.9)
+
+    plt.show()
+```
+
+--------------------------------------------------------------------------------
+1.6 EDA, Outlier Hunt (multi-colonna con IQR) e Learning Curve
+Fonte: FML_10/utils.py
+--------------------------------------------------------------------------------
+```python
+import matplotlib.pyplot as plt  # visualization
+import seaborn as sns  # statistical visualizations and aesthetics
+from collections import Counter
+import numpy as np  # linear algebra
+
+def plot_skew(df):
+    for feat in df.columns.tolist():
+        skew = df[feat].skew()
+        sns.displot(df[feat], kde=False, label='Skew = %.3f' % (skew), bins=30)
+        plt.legend(loc='best')
+        plt.show()
+
+
+def outlier_hunt(df):
+    outlier_indices = []
+
+    for col in df.columns.tolist():
+        Q1 = np.percentile(df[col], 25)
+        Q3 = np.percentile(df[col], 75)
+        IRQ = Q3 - Q1
+        outlier_step = 1.5 * IRQ
+
+        outlier_list_col = df[(df[col] < Q1 - outlier_step) |
+                              (df[col] > Q3 + outlier_step)].index
+        outlier_indices.extend(outlier_list_col)
+
+    outlier_indices = Counter(outlier_indices)
+    multiple_outliers = list(k for k, v in outlier_indices.items() if v > 2)
+
+    return multiple_outliers
+
+
+def plot_learning_curve(train_sizes, train_scores, test_scores, title, alpha=0.1):
+    train_mean = np.mean(train_scores, axis=1)
+    train_std = np.std(train_scores, axis=1)
+    test_mean = np.mean(test_scores, axis=1)
+    test_std = np.std(test_scores, axis=1)
+    plt.plot(train_sizes, train_mean, label='train score', color='blue', marker='o')
+    plt.fill_between(train_sizes, train_mean + train_std,
+                     train_mean - train_std, color='blue', alpha=alpha)
+    plt.plot(train_sizes, test_mean, label='test score', color='red', marker='o')
+    plt.fill_between(train_sizes, test_mean + test_std, test_mean - test_std, color='red', alpha=alpha)
+    plt.title(title)
+    plt.xlabel('Number of training points')
+    plt.ylabel('Accuracy')
+    plt.grid(ls='--')
+    plt.legend(loc='best')
+    plt.show()
+```
+
+--------------------------------------------------------------------------------
+1.7 Outlier Hunt (singola colonna con IQR)
+Fonte: torch_hands_on/utils.py
+--------------------------------------------------------------------------------
+```python
+import numpy as np
+from collections import Counter
+
+def outlier_hunt(df, target_col):
+    outlier_indices = []
+
+    Q1 = np.percentile(df[target_col], 25)
+    Q3 = np.percentile(df[target_col], 75)
+    IRQ = Q3 - Q1
+    outlier_step = 1.5 * IRQ
+
+    outlier_list_col = df[(df[target_col] < Q1 - outlier_step) |
+                          (df[target_col] > Q3 + outlier_step)].index
+    outlier_indices.extend(outlier_list_col)
+
+    return outlier_indices
+```
+
+
+================================================================================
+SEZIONE 2: REGRESSIONE LINEARE, POLINOMIALE ED EQUAZIONE NORMALE (FROM SCRATCH)
+================================================================================
+
+--------------------------------------------------------------------------------
+2.1 Classe LinearRegression completa (Full-Batch, L2 Regularized, Mini-Batch, SGD)
+Fonte: FML_03/linear_regression.py
+Estende e sostituisce: FML_01/linear_regression.py, FML_02/linear_regression.py
+--------------------------------------------------------------------------------
+```python
+import numpy as np
+
+np.random.seed(123)
+
+class LinearRegression:
+    def __init__(self, learning_rate=0.01, n_steps=200, n_features=1, lmd=0.01):
+        self.learning_rate = learning_rate
+        self.n_steps = n_steps
+        self.theta = np.random.randn(n_features)
+        self.lmd = lmd
+
+        self.lmd_ = np.zeros(n_features)
+        self.lmd_ = np.full(n_features, lmd)
+        self.lmd_[0] = 0  # Non regolarizzare il termine di bias (theta_0)
+
+
+    def fit_fullbatch(self, X, y):
+        m = len(X)
+        cost_history = np.zeros(self.n_steps)
+        theta_history = np.zeros((self.n_steps, self.theta.shape[0]))
+
+        for step in range(0, self.n_steps):
+            preds = np.dot(X, self.theta)
+            error = preds - y
+
+            self.theta = self.theta - self.learning_rate / m * np.dot(X.T, error)
+            theta_history[step, :] = self.theta.T
+            cost_history[step] = 1 / (2 * m) * np.dot(error.T, error)
+
+        return cost_history, theta_history
+
+    def fit_fullbatch_regularization(self, X, y):
+        m = len(X)
+        cost_history = np.zeros(self.n_steps)
+        theta_history = np.zeros((self.n_steps, self.theta.shape[0]))
+
+        for step in range(0, self.n_steps):
+            preds = np.dot(X, self.theta)
+            error = preds - y
+
+            self.theta = self.theta - self.learning_rate / m * (np.dot(X.T, error) + self.lmd_ * self.theta)
+            theta_history[step, :] = self.theta.T
+            cost_history[step] = 1 / (2 * m) * (np.dot(error.T, error) + self.lmd * np.dot(self.theta[1:].T, self.theta[1:]))
+        return cost_history, theta_history
+
+
+    def fit_minibatch(self, X_train, y_train, batch_size=4):
+        mt = X_train.shape[0]
+        cost_history = np.zeros(self.n_steps)
+        theta_history = np.zeros((self.n_steps, self.theta.shape[0]))
+
+        for epoch in range(self.n_steps):
+            for index in range(0, mt, batch_size):
+                x_i = X_train[index:index+batch_size]
+                y_i = y_train[index:index+batch_size]
+
+                pred_i = np.dot(x_i, self.theta)
+                error_i = pred_i - y_i
+
+                self.theta = self.theta - (self.learning_rate / batch_size) * np.dot(x_i.T, error_i)
+            pred_train = np.dot(X_train, self.theta)
+            error_train = pred_train - y_train
+            cost_history[epoch] = (1 / (2 * mt) * np.dot(error_train.T, error_train))
+            theta_history[epoch, :] = self.theta.T
+
+        return cost_history, theta_history
+
+
+    def fit_sgd(self, X, y):
+        m = len(X)
+        cost_history = np.zeros(self.n_steps * m)
+        theta_history = np.zeros((self.n_steps * m, self.theta.shape[0]))
+
+        for epoch in range(self.n_steps):
+            for index in range(m):
+                x_i = X[index]
+                y_i = y[index]
+                prediction = np.dot(x_i, self.theta)
+                error = prediction - y_i
+                self.theta = self.theta - self.learning_rate * x_i.T * error
+                theta_history[(epoch * m) + index, :] = self.theta.T
+                prediction = np.dot(X, self.theta)
+                cost = (1 / 2) * np.sum((prediction - y) ** 2)
+                cost_history[(epoch * m) + index] = cost
+        return cost_history, theta_history
+
+
+    def predict(self, X):
+        return np.dot(X, self.theta)
+```
+
+--------------------------------------------------------------------------------
+2.2 Regressione Lineare Univariata + Contour Plot di J(theta)
+Fonte: FML_01/01_univariate.py
+--------------------------------------------------------------------------------
+```python
+import pandas as pd
+import numpy as np
+from linear_regression import LinearRegression
+import matplotlib.pyplot as plt
+
+# read the dataset of houses prices
+houses = pd.read_csv('datasets/houses_portaland_simple.csv')
+
+# print dataset stats
+print(houses.describe())
+houses.drop('Bedroom', axis=1, inplace=True)
+
+# shuffling all the samples to avoid group bias
+houses = houses.sample(frac=1, random_state=42).reset_index(drop=True)
+
+plt.plot(houses.Size, houses.Price, 'r.')
+plt.show()
+
+# print the correlation between features
+print(houses.corr())
+
+houses = houses.values
+
+x = houses[:, 0]
+y = houses[:, 1]
+
+# split 80/20 the samples set
+train_index = round(len(houses) * 0.8)
+
+x_train, x_test = x[:train_index], x[train_index:]
+y_train, y_test = y[:train_index], y[train_index:]
+
+# compute mean and standard deviation ONLY ON TRAINING SAMPLES
+mean = x_train.mean(axis=0)
+std = x_train.std(axis=0)
+
+# normalize both sets using the statistics computed on training data
+x_train = (x_train - mean) / std
+x_test = (x_test - mean) / std
+
+# add the bias column
+x_train = np.c_[np.ones(x_train.shape[0]), x_train]
+x_test = np.c_[np.ones(x_test.shape[0]), x_test]
+
+# instantiate a linear regression object specifying the parameters needed
+linear = LinearRegression(n_features=x_train.shape[1], n_steps=1000, learning_rate=0.01)
+
+lineX = np.linspace(x_train[:, 1].min(), x_train[:, 1].max(), 100)
+liney = [linear.theta[0] + linear.theta[1] * xx for xx in lineX]
+
+plt.plot(x_train[:, 1], y_train, 'r.', label='Training data')
+plt.plot(lineX, liney, 'b--', label='Current hypothesis')
+plt.legend()
+plt.show()
+
+# fit the linear regression model (try different strategies)
+cost_history, theta_history = linear.fit_fullbatch(x_train, y_train)
+
+print(f'''Thetas: {*linear.theta,}''')
+print(f'''Final train cost:  {cost_history[-1]:.3f}''')
+
+lineX = np.linspace(x_train[:, 1].min(), x_train[:, 1].max(), 100)
+liney = [theta_history[-1, 0] + theta_history[-1, 1] * xx for xx in lineX]
+
+plt.plot(x_train[:, 1], y_train, 'r.', label='Training data')
+plt.plot(lineX, liney, 'b--', label='Current hypothesis')
+plt.legend()
+plt.show()
+
+plt.plot(cost_history, 'g--')
+plt.show()
+
+# Create a grid to compute J
+theta0_vals = np.linspace(-2, 2, 100)
+theta1_vals = np.linspace(-2, 3, 100)
+
+# initialize J_vals as a zeros matrix
+J_vals = np.zeros((theta0_vals.size, theta1_vals.size))
+
+# Fill out J_vals
+for t1, element in enumerate(theta0_vals):
+    for t2, element2 in enumerate(theta1_vals):
+        thetaT = np.zeros(shape=(2, 1))
+        thetaT[0][0] = element
+        thetaT[1][0] = element2
+        h = x_train.dot(thetaT.flatten())
+        j = (h - y_train)
+        J = j.dot(j) / 2 / (len(x))
+        J_vals[t1, t2] = J
+
+# Contour plot
+J_vals = J_vals.T
+
+A, B = np.meshgrid(theta0_vals, theta1_vals)
+C = J_vals
+
+cp = plt.contourf(A, B, C)
+plt.colorbar(cp)
+plt.plot(theta_history.T[0], theta_history.T[1], 'r--')
+plt.show()
+```
+
+--------------------------------------------------------------------------------
+2.3 Regressione Polinomiale (from scratch)
+Fonte: FML_01/02_polynomial.py
+--------------------------------------------------------------------------------
+```python
+import operator
+import pandas as pd
+import numpy as np
+
+from evaluation import Evaluation
+from linear_regression import LinearRegression
+import matplotlib.pyplot as plt
+
+# read the dataset
+houses = pd.read_csv('datasets/houses.csv')
+
+# shuffling all samples to avoid group bias
+houses = houses.sample(frac=1).reset_index(drop=True)
+
+# select only some features, also you can try with other features
+x = houses[['GrLivArea', 'LotArea']]
+
+# select target value
+y = houses['SalePrice']
+
+# print the correlation of features
+print(x.corr())
+
+x = x.values
+y = y.values
+
+x_square = x ** 2
+x_cubic = x ** 3
+x_4 = x ** 4
+x = np.column_stack((x, x_square, x_cubic, x_4))
+
+# split dataset into training and test
+train_index = round(len(x) * 0.8)
+
+X_train = x[:train_index]
+y_train = y[:train_index]
+
+X_test = x[train_index:]
+y_test = y[train_index:]
+
+# compute mean and standard deviation ONLY ON TRAINING SAMPLES
+mean = X_train.mean(axis=0)
+std = X_train.std(axis=0)
+
+# normalize both sets using the statistics computed on training data
+X_train = (X_train - mean) / std
+X_test = (X_test - mean) / std
+
+# add the bias column
+X_train = np.c_[np.ones(X_train.shape[0]), X_train]
+X_test = np.c_[np.ones(X_test.shape[0]), X_test]
+
+# instantiate a linear regression object specifying the parameters needed
+linear = LinearRegression(n_features=X_train.shape[1], n_steps=1000, learning_rate=0.05)
+
+cost_history, theta_history = linear.fit_fullbatch(X_train, y_train)
+
+print(f'''Thetas: {*linear.theta,}''')
+print(f'''Final train cost/MSE:  {cost_history[-1]:.3f}''')
+
+pred = linear.predict(X_test)
+
+sort_axis = operator.itemgetter(0)
+sorted_zip = sorted(zip(X_test[:, 1], pred), key=sort_axis)
+x_poly, y_poly_pred = zip(*sorted_zip)
+
+plt.plot(X_test[:, 1], y_test, 'r.', label='Training data')
+plt.plot(x_poly, y_poly_pred, 'b--', label='Current hypothesis')
+plt.legend()
+plt.show()
+
+eval = Evaluation(linear)
+
+print(eval.compute_performance(X_test, y_test))
+```
+
+--------------------------------------------------------------------------------
+2.4 Regressione Lineare Multivariata (con Regolarizzazione / Full-Batch / Mini-Batch)
+Fonte: FML_03/03_multivariate_reg.py
+Consolida: FML_01/03_multivariate.py (fit_fullbatch) e FML_02/01_multivariate.py (fit_minibatch)
+--------------------------------------------------------------------------------
+```python
+import pandas as pd
+import numpy as np
+
+from utilities import plot_theta_gd
+from regression_metrics import Evaluation
+from linear_regression import LinearRegression
+import matplotlib.pyplot as plt
+
+houses = pd.read_csv('datasets/houses.csv')
+
+print(houses.describe())
+
+houses = houses.sample(frac=1).reset_index(drop=True)
+
+x = houses[['GrLivArea', 'LotArea', 'GarageArea', 'FullBath']].values
+y = houses['SalePrice'].values
+
+train_index = round(len(x) * 0.8)
+
+X_train = x[:train_index]
+y_train = y[:train_index]
+
+X_test = x[train_index:]
+y_test = y[train_index:]
+
+mean = X_train.mean(axis=0)
+std = X_train.std(axis=0)
+
+X_train = (X_train - mean) / std
+X_test = (X_test - mean) / std
+
+X_train = np.c_[np.ones(X_train.shape[0]), X_train]
+X_test = np.c_[np.ones(X_test.shape[0]), X_test]
+
+linear = LinearRegression(n_features=X_train.shape[1], n_steps=1000, learning_rate=0.05, lmd=0.01)
+
+# Strategie di fit disponibili:
+# cost_history, theta_history = linear.fit_fullbatch(X_train, y_train)
+# cost_history, theta_history = linear.fit_minibatch(X_train, y_train, batch_size=32)
+cost_history, theta_history = linear.fit_fullbatch_regularization(X_train, y_train)
+
+print(f'''Thetas: {*linear.theta,}''')
+print(f'''Final train cost:  {cost_history[-1]:.3f}''')
+
+plt.plot(cost_history, 'g--')
+plt.show()
+
+eval = Evaluation(linear)
+
+print(eval.compute_performance(X_test, y_test))
+
+plot_theta_gd(X_train, y_train, linear, cost_history, theta_history, 0, 3)
+```
+
+--------------------------------------------------------------------------------
+2.5 Equazione Normale (Normal Equation)
+Fonte: FML_01/04_normal.py
+--------------------------------------------------------------------------------
+```python
+import pandas as pd
+import numpy as np
+
+# read the data
+houses = pd.read_csv('datasets/houses.csv')
+print(houses.describe())
+
+# shuffling all samples to avoid group bias
+houses = houses.sample(frac=1).reset_index(drop=True)
+
+x = houses[['GrLivArea', 'LotArea', 'GarageArea', 'FullBath']].values
+y = houses['SalePrice'].values
+
+train_index = round(len(x) * 0.8)
+
+X_train = x[:train_index]
+y_train = y[:train_index]
+
+X_test = x[train_index:]
+y_test = y[train_index:]
+
+# compute mean and standard deviation ONLY ON TRAINING SAMPLES
+mean = X_train.mean(axis=0)
+std = X_train.std(axis=0)
+
+X_train = (X_train - mean) / std
+X_test = (X_test - mean) / std
+
+# add the bias column
+X_train = np.c_[np.ones(X_train.shape[0]), X_train]
+X_test = np.c_[np.ones(X_test.shape[0]), X_test]
+
+# Normal Equation
+theta = np.dot(np.dot(np.linalg.inv(np.dot(X_train.T, X_train)), X_train.T), y_train)
+
+pred = np.dot(X_test, theta)
+
+mae = np.average(np.abs(pred - y_test))
+mse = np.average((pred - y_test) ** 2)
+
+print(f"MAE: {mae}, \nMSE: {mse}")
+```
+
+
+================================================================================
+SEZIONE 3: REGRESSIONE LOGISTICA (FROM SCRATCH & SKLEARN) + PIPELINE & GRID
+================================================================================
+
+--------------------------------------------------------------------------------
+3.1 Classe LogisticRegression (from scratch)
+Fonte: FML_02/logistic_regression.py
+--------------------------------------------------------------------------------
+```python
+import numpy as np
+
+class LogisticRegression:
+    def __init__(
+            self,
+            learning_rate: float,
+            n_features: int,
+            n_steps: int
+    ):
+        self.learning_rate = learning_rate
+        self.n_steps = n_steps
+        self.theta = np.random.randn(n_features)
+
+    @staticmethod
+    def sigmoid(z):
+        return 1 / (1 + np.exp(-z))
+
+    def fit_full_batch(
+            self,
+            x: np.array,
+            y: np.array
+    ):
+        m = len(x)
+        cost_history = np.zeros(self.n_steps)
+        theta_history = np.zeros((self.n_steps, self.theta.shape[0]))
+
+        for step in range(self.n_steps):
+            z = np.dot(x, self.theta)
+            prediction = self.sigmoid(z)
+            error = prediction - y
+
+            self.theta = self.theta - self.learning_rate / m * np.dot(x.T, error)
+
+            cost_history[step] = -(1 / m) * (np.dot(y, np.log(prediction)) + np.dot(1 - y, np.log(1 - prediction)))
+            theta_history[step, :] = self.theta
+
+        return cost_history, theta_history
+
+    def predict(
+            self,
+            x: np.array,
+            threshold: float = 0.5
+    ):
+        z = np.dot(x, self.theta)
+        prediction = self.sigmoid(z)
+        return prediction > threshold
+```
+
+--------------------------------------------------------------------------------
+3.2 Main Logistic Regression (from scratch)
+Fonte: FML_02/02_main_logistic.py
+--------------------------------------------------------------------------------
+```python
+import numpy as np
+import pandas as pd
+from logistic_regression import LogisticRegression
+from utilities import plot_theta_gd
+from classification_metrics import ClassificationMetrics
+
+df = pd.read_csv('datasets/diabetes.csv')
+print(df.describe())
+
+features_names, label_name = df.columns[:-1], df.columns[-1]
+
+df = df.sample(frac=1).reset_index(drop=True)
+
+x = df[features_names].values
+y = df[label_name].values
+
+train_index = round(len(x) * 0.8)
+
+x_train = x[:train_index]
+y_train = y[:train_index]
+x_test = x[train_index:]
+y_test = y[train_index:]
+
+mean = x_train.mean(axis=0)
+std = x_train.std(axis=0)
+
+x_train = (x_train - mean) / std
+x_test = (x_test - mean) / std
+
+x_train = np.c_[np.ones(x_train.shape[0]), x_train]
+x_test = np.c_[np.ones(x_test.shape[0]), x_test]
+
+logistic = LogisticRegression(learning_rate=0.005, n_steps=1000, n_features=x_train.shape[1])
+cost_history, theta_history = logistic.fit_full_batch(x_train, y_train)
+plot_theta_gd(x_train, y_train, logistic, cost_history, theta_history, 0, 1)
+
+pred_test = logistic.predict(x_test, threshold=0.7)
+
+eval = ClassificationMetrics(y_test, pred_test)
+metrics = eval.compute_errors()
+
+print(f"accuracy: {metrics['accuracy']}, \nprecision: {metrics['precision']}, \nrecall: {metrics['recall']}")
+```
+
+--------------------------------------------------------------------------------
+3.3 Classificazione base con Scikit-Learn
+Fonte: FML_02/03_scikit.py (Consolida anche FML_07/Sklearn_Base.py)
+--------------------------------------------------------------------------------
+```python
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler, RobustScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+
+df = pd.read_csv('datasets/diabetes.csv')
+print(df.describe())
+
+features_names, label_name = df.columns[:-1], df.columns[-1]
+
+x = df[features_names].values
+y = df[label_name].values
+
+x_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.2, random_state=42, shuffle=True)
+
+# Alternative: scaler = RobustScaler() (more robust to outliers)
+scaler = StandardScaler()
+x_train = scaler.fit_transform(x_train)
+x_test = scaler.transform(x_test)
+
+logistic_regression = LogisticRegression(random_state=42)
+logistic_regression.fit(x_train, y_train)
+
+y_pred = logistic_regression.predict(x_test)
+
+accuracy = accuracy_score(y_test, y_pred)
+report = pd.DataFrame.from_dict(classification_report(y_test, y_pred, output_dict=True))
+cm = confusion_matrix(y_test, y_pred)
+print(accuracy)
+print(report)
+print(cm)
+```
+
+--------------------------------------------------------------------------------
+3.4 Hyperparameter Tuning con GridSearchCV (Scikit-Learn)
+Fonte: FML_03/02_grid.py
+Duplicati rimossi: FML_04/02_grid.py, FML_07/Sklearn_Grid.py
+--------------------------------------------------------------------------------
+```python
+import pandas as pd
+from sklearn.model_selection import train_test_split, GridSearchCV
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+import warnings
+warnings.filterwarnings("ignore")
+
+# Load the diabetes dataset
+diabetes = pd.read_csv('datasets/diabetes.csv')
+
+print(diabetes.describe())
+print(diabetes.columns)
+
+# Select features and target variable
+selected_features = ['Pregnancies', 'Glucose', 'BloodPressure', 'SkinThickness', 'Insulin',
+                     'BMI', 'DiabetesPedigreeFunction', 'Age']
+X = diabetes[selected_features].values
+y = diabetes['Outcome'].values
+
+# Split the dataset into training and testing sets
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Standardize the features using StandardScaler
+scaler = StandardScaler()
+X_train_std = scaler.fit_transform(X_train)
+X_test_std = scaler.transform(X_test)
+
+# Create a logistic regression model
+logistic_model = LogisticRegression(random_state=42)
+
+# Define the hyperparameter grid for grid search
+param_grid = {
+    'C': [0.001, 0.01, 0.1, 1, 10, 100],  # Regularization parameter
+    'penalty': ['l1', 'l2'],              # Regularization type
+    'tol': [0.1, 0.001]
+}
+
+# Create GridSearchCV object
+grid_search = GridSearchCV(logistic_model, param_grid, cv=5, scoring='accuracy', verbose=True)
+
+# Fit the model with grid search on the standardized training data
+grid_search.fit(X_train_std, y_train)
+
+# Get the best parameters from the grid search
+best_params = grid_search.best_params_
+
+# Make predictions on the standardized test data using the best model
+best_model = grid_search.best_estimator_
+y_pred = best_model.predict(X_test_std)
+
+# Evaluate the performance of the best model
+accuracy = accuracy_score(y_test, y_pred)
+classification_report_str = classification_report(y_test, y_pred)
+conf_matrix = confusion_matrix(y_test, y_pred)
+
+print(f'Best Hyperparameters: {best_params}')
+print(f'Accuracy with Best Model: {accuracy:.2f}')
+print('Classification Report:\n', classification_report_str)
+print('Confusion Matrix:\n', conf_matrix)
+```
+
+--------------------------------------------------------------------------------
+3.5 Pipeline con SimpleImputer, ColumnTransformer e GridSearchCV
+Fonte: FML_07/Sklearn_Pipeline_Grid.py
+--------------------------------------------------------------------------------
+```python
+import pandas as pd
+import numpy as np
+from sklearn.model_selection import train_test_split, GridSearchCV
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.impute import SimpleImputer
+from sklearn.pipeline import Pipeline
+from sklearn.compose import ColumnTransformer
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+
+diabetes = pd.read_csv('./data/diabetes.csv')
+print(diabetes.describe())
+print(diabetes.columns)
+
+diabetes = diabetes.sample(frac=1).reset_index(drop=True)
+
+selected_features = ['Pregnancies', 'Glucose', 'BloodPressure', 'SkinThickness', 'Insulin',
+                     'BMI', 'DiabetesPedigreeFunction', 'Age']
+X = diabetes[selected_features].values
+y = diabetes['Outcome'].values
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, train_size=0.8, random_state=42)
+
+# Define the pipeline
+numeric_features = list(range(X.shape[1]))  # Use integer indices
+numeric_transformer = Pipeline(steps=[
+    ('imputer', SimpleImputer(strategy='mean')),
+    ('scaler', StandardScaler())
+])
+
+"""
+1) numeric_transformer processed features replace the original numerical features in the pipeline.
+2) remainder='passthrough': features not involved in the transformations are kept unmodified.
+"""
+
+preprocessor = ColumnTransformer(
+    transformers=[
+        ('num', numeric_transformer, numeric_features)
+    ],
+    remainder='passthrough'
+)
+
+pipeline = Pipeline(steps=[
+    ('preprocessor', preprocessor),
+    ('classifier', LogisticRegression(random_state=42, C=1.0, penalty='l2'))
+])
+
+# Hyperparameter grid with step prefix ('classifier__...')
+param_grid = {
+    'classifier__C': [0.001, 0.01, 0.1, 1, 10, 100],
+    'classifier__penalty': ['l2']
+}
+
+grid_search = GridSearchCV(pipeline, param_grid, cv=5, scoring='accuracy')
+grid_search.fit(X_train, y_train)
+
+best_params = grid_search.best_params_
+best_model = grid_search.best_estimator_
+y_pred = best_model.predict(X_test)
+
+accuracy = accuracy_score(y_test, y_pred)
+classification_report_str = classification_report(y_test, y_pred)
+conf_matrix = confusion_matrix(y_test, y_pred)
+
+print(f'Best Hyperparameters: {best_params}')
+print(f'Accuracy with Best Model: {accuracy:.2f}')
+print('Classification Report:\n', classification_report_str)
+print('Confusion Matrix:\n', conf_matrix)
+```
+
+
+================================================================================
+SEZIONE 4: PREPROCESSING E FEATURE SELECTION
+================================================================================
+
+--------------------------------------------------------------------------------
+4.1 Preprocessing Tabellare Completo
+Fonte: FML_03/01_preprocessing.py (Duplicato rimosso: FML_04/01_preprocessing.py)
+--------------------------------------------------------------------------------
+```python
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, mean_absolute_error
+import warnings
+warnings.filterwarnings("ignore")
+
+df = pd.read_csv('datasets/houses_augmented.csv')
+print(df.describe())
+
+df = df.drop('Id', axis=1)
+
+# Looking for NaN values
+nan_number = df.isna().sum()
+
+# Drop NaN values
+df.dropna(axis=0, inplace=True)
+df = df.reset_index(drop=True)
+
+# Looking for duplicates
+df.drop_duplicates(inplace=True)
+
+# Looking for categorical variables
+types = df.dtypes
+categorical_columns = [df.columns[i] for i in range(len(types)) if types[i] == 'object']
+
+values = {}
+for c in categorical_columns:
+    values[c] = df[c].unique().tolist()
+
+for c in categorical_columns:
+    for i, val in enumerate(values[c]):
+        df[c].replace(val, i, inplace=True)
+
+# Check if the conversion succeeded
+_temp_cat = [df.columns[i] for i in range(len(df.dtypes)) if df.dtypes[i] == 'object']
+
+# Drop highly correlated features (keeping target 'SalePrice')
+correlated_columns = []
+for col in df.corr().columns:
+    if col == 'SalePrice':
+        continue
+
+    max_c = df.corr()[col].drop(col, axis=0).max()
+    idx_correlated = df.corr()[col].drop(col, axis=0).idxmax()
+
+    if max_c > 0.3 and col not in correlated_columns:
+        df.drop(col, axis=1, inplace=True)
+        correlated_columns.append(idx_correlated)
+
+df = df.reset_index(drop=True)
+
+# Other possible domain filtering operations
+df = df[df['YearBuilt'] > 1939].reset_index(drop=True)
+
+features_names, label_name = df.columns[:-1], df.columns[-1]
+
+x = df[features_names]
+y = df[label_name]
+
+x_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.2, random_state=42, shuffle=True)
+
+# Scale ONLY continuous features
+continuous_features = list(set(x.columns) - set(categorical_columns))
+
+scaler = StandardScaler()
+x_train[continuous_features] = scaler.fit_transform(x_train[continuous_features])
+x_test[continuous_features] = scaler.transform(x_test[continuous_features])
+
+x_train, x_test, y_train, y_test = x_train.values, x_test.values, y_train.values, y_test.values
+
+linear_regression = LinearRegression()
+linear_regression.fit(x_train, y_train)
+
+y_pred = linear_regression.predict(x_test)
+
+mse = mean_squared_error(y_test, y_pred)
+mae = mean_absolute_error(y_test, y_pred)
+
+print(mse)
+print(mae)
+```
+
+--------------------------------------------------------------------------------
+4.2 Feature Selection tramite Entropia e Information Gain (from scratch)
+Fonte: FML_04/03_information_gain.py
+--------------------------------------------------------------------------------
+```python
+import pandas as pd
+import numpy as np
+from sklearn.model_selection import train_test_split, GridSearchCV
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+import warnings
+warnings.filterwarnings("ignore")
+
+
+def calculate_entropy(labels):
+    # Count how many are True (1) and False (0)
+    true_count = list(labels).count(1)
+    false_count = list(labels).count(0)
+
+    # Calculate the probability of each outcome
+    prob_true = true_count / len(labels)
+    prob_false = false_count / len(labels)
+
+    # Check > 0 to avoid log(0)
+    entropy = 0.0
+    if prob_true > 0:
+        entropy -= prob_true * np.log2(prob_true)
+    if prob_false > 0:
+        entropy -= prob_false * np.log2(prob_false)
+
+    return entropy
+
+
+def calculate_information_gain(feature_column, target_labels):
+    starting_entropy = calculate_entropy(target_labels)
+
+    # For continuous data, split based on the mean value
+    split_threshold = feature_column.mean()
+
+    labels_below_threshold = target_labels[feature_column <= split_threshold]
+    labels_above_threshold = target_labels[feature_column > split_threshold]
+
+    entropy_below = calculate_entropy(labels_below_threshold)
+    entropy_above = calculate_entropy(labels_above_threshold)
+
+    weight_below = len(labels_below_threshold) / len(target_labels)
+    weight_above = len(labels_above_threshold) / len(target_labels)
+
+    weighted_new_entropy = (weight_below * entropy_below) + (weight_above * entropy_above)
+    information_gain = starting_entropy - weighted_new_entropy
+
+    return information_gain
+
+
+diabetes = pd.read_csv('datasets/diabetes.csv')
+
+all_feature_names = ['Pregnancies', 'Glucose', 'BloodPressure', 'SkinThickness', 'Insulin',
+                     'BMI', 'DiabetesPedigreeFunction', 'Age']
+target_column = diabetes['Outcome']
+
+feature_scores = {}
+for name in all_feature_names:
+    feature_data = diabetes[name]
+    score = calculate_information_gain(feature_data, target_column)
+    feature_scores[name] = score
+
+sorted_features = sorted(feature_scores.items(), key=lambda item: item[1], reverse=True)
+
+print("Feature Ranking (Most Useful First)")
+for feature, score in sorted_features:
+    print(f"Feature: {feature} | Score: {score:.4f}")
+
+number_of_features_to_keep = 5
+selected_features = [feature for feature, score in sorted_features[:number_of_features_to_keep]]
+print(f"\nSelected features: {selected_features}\n")
+
+# Seguono train_test_split, StandardScaler e GridSearchCV su LogisticRegression
+# con X = diabetes[selected_features].values e y = diabetes['Outcome'].values
+# (identico alla Sezione 3.4).
+```
+
+
+================================================================================
+SEZIONE 5: RETI NEURALI DA ZERO (NUMPY)
+================================================================================
+
+--------------------------------------------------------------------------------
+5.1 Rete Neurale per Classificazione Binaria (from scratch con L2)
+Fonte: FML_05/classification_nn.py
+--------------------------------------------------------------------------------
+```python
+import matplotlib.pyplot as plt
+import numpy as np
+from classification_metrics import ClassificationMetrics
+
+np.random.seed(42)
+
+
+def sigmoid(n):
+    return 1 / (1 + np.exp(-n))
+
+
+def sigmoid_derivative(n):
+    return n * (1 - n)
+
+
+class NeuralNetwork:
+    def __init__(self, layers, epochs=700, alpha=1e-2, lmd=1):
+        self.layers = layers
+        self.n_layers = len(layers)
+        self.epochs = epochs
+        self.alpha = alpha
+        self.lmd = lmd
+
+        self.w = {}
+        self.b = {}
+        self.loss = []
+        self.loss_val = []
+
+    def init_parameters(self):
+        for i in range(1, self.n_layers):
+            self.w[i] = np.random.randn(self.layers[i], self.layers[i - 1])
+            self.b[i] = np.ones((self.layers[i], 1))
+
+    def forward_propagation(self, X):
+        values = {}
+        for i in range(1, self.n_layers):
+            if i == 1:
+                values["Z" + str(i)] = np.dot(self.w[i], X.T) + self.b[i]
+            else:
+                values["Z" + str(i)] = np.dot(self.w[i], values["A" + str(i - 1)]) + self.b[i]
+
+            values["A" + str(i)] = sigmoid(values["Z" + str(i)])
+
+        return values
+
+    def compute_cost(self, values, y):
+        m = y.shape[0]
+        pred = values["A" + str(self.n_layers - 1)]
+
+        # Binary Cross-Entropy loss
+        cost = -np.average(y.T * np.log(pred) + (1 - y.T) * np.log(1 - pred))
+
+        # L2 regularization term
+        reg_sum = 0
+        for i in range(1, self.n_layers):
+            reg_sum += np.sum(np.square(self.w[i]))
+        L2_reg = reg_sum * (self.lmd / (2 * m))
+
+        return cost + L2_reg
+
+    def compute_cost_derivative(self, values, y):
+        return -(np.divide(y.T, values) - np.divide(1 - y.T, 1 - values))
+
+    def backpropagation_step(self, values, X, y):
+        m = y.shape[0]
+        params_upd = {}
+        dZ = None
+
+        for i in range(self.n_layers - 1, 0, -1):
+            if i == (self.n_layers - 1):
+                dA = self.compute_cost_derivative(values["A" + str(i)], y)
+            else:
+                dA = np.dot(self.w[i + 1].T, dZ)
+
+            dZ = np.multiply(dA, sigmoid_derivative(values["A" + str(i)]))
+
+            if i == 1:
+                params_upd["W" + str(i)] = (1 / m) * (np.dot(dZ, X) + self.lmd * self.w[i])
+            else:
+                params_upd["W" + str(i)] = (1 / m) * (np.dot(dZ, values["A" + str(i - 1)].T) + self.lmd * self.w[i])
+
+            params_upd["B" + str(i)] = (1 / m) * np.sum(dZ, axis=1, keepdims=True)
+
+        return params_upd
+
+    def update(self, upd):
+        for i in range(1, self.n_layers):
+            self.w[i] -= self.alpha * upd["W" + str(i)]
+            self.b[i] -= self.alpha * upd["B" + str(i)]
+
+    def fit(self, X_train, y_train, X_val=None, y_val=None):
+        self.loss = []
+        self.loss_val = []
+        self.init_parameters()
+
+        for i in range(self.epochs):
+            values = self.forward_propagation(X_train)
+            grads = self.backpropagation_step(values, X_train, y_train)
+            self.update(grads)
+
+            cost = self.compute_cost(values, y_train)
+            self.loss.append(cost)
+
+    def predict(self, X_test):
+        values = self.forward_propagation(X_test)
+        pred = values["A" + str(self.n_layers - 1)]
+        return np.round(pred)
+
+    def compute_performance(self, X, y):
+        preds = self.predict(X).squeeze()
+        metrics = ClassificationMetrics(y, preds)
+        return metrics.compute_errors()
+
+    def plot_loss(self):
+        plt.plot(self.loss)
+        plt.xlabel("epochs")
+        plt.ylabel("loss")
+        plt.title("Loss curve")
+        plt.show()
+```
+
+--------------------------------------------------------------------------------
+5.2 Main Classificazione NN (from scratch)
+Fonte: FML_05/main_classification.py
+--------------------------------------------------------------------------------
+```python
+import pandas as pd
+from classification_nn import NeuralNetwork
+
+df = pd.read_csv('datasets/diabetes.csv')
+print(df.describe())
+
+features_names, label_name = df.columns[:-1], df.columns[-1]
+
+df = df.sample(frac=1).reset_index(drop=True)
+
+x = df[features_names].values
+y = df[label_name].values
+
+train_index = round(len(x) * 0.8)
+
+x_train = x[:train_index]
+y_train = y[:train_index]
+x_test = x[train_index:]
+y_test = y[train_index:]
+
+mean = x_train.mean(axis=0)
+std = x_train.std(axis=0)
+
+x_train = (x_train - mean) / std
+x_test = (x_test - mean) / std
+
+nn = NeuralNetwork(layers=[x.shape[1], 10, 10, 1], lmd=0.01)
+nn.fit(x_train, y_train)
+print(nn.compute_performance(x_test, y_test))
+```
+
+--------------------------------------------------------------------------------
+5.3 Rete Neurale per Regressione (differenze rispetto a Classificazione NN)
+Fonte: FML_06/regression_nn.py
+Nota: sigmoid, sigmoid_derivative, __init__, init_parameters, update, fit,
+plot_loss sono identici alla Sezione 5.1. Qui sotto sono riportati tutti i metodi
+specifici per la Regressione (output layer lineare + MSE + L2 + RegressionMetrics).
+--------------------------------------------------------------------------------
+```python
+from regression_metrics import RegressionMetrics
+
+class NeuralNetwork:
+    # (__init__, init_parameters, update, fit, plot_loss identici a Sezione 5.1)
+
+    def forward_propagation(self, X):
+        values = {}
+        for i in range(1, self.n_layers):
+            if i == 1:
+                values["Z" + str(i)] = np.dot(self.w[i], X.T) + self.b[i]
+            else:
+                values["Z" + str(i)] = np.dot(self.w[i], values["A" + str(i - 1)]) + self.b[i]
+
+            # Output layer lineare (A = Z); hidden layers con sigmoid
+            if i == (self.n_layers - 1):
+                values["A" + str(i)] = values["Z" + str(i)]
+            else:
+                values["A" + str(i)] = sigmoid(values["Z" + str(i)])
+
+        return values
+
+    def compute_cost(self, values, y):
+        m = y.shape[0]
+        pred = values["A" + str(self.n_layers - 1)]
+
+        # MSE loss
+        cost = np.average((y - pred) ** 2) / 2
+
+        reg_sum = 0
+        for i in range(1, self.n_layers):
+            reg_sum += np.sum(np.square(self.w[i]))
+        L2_reg = reg_sum * self.lmd / (2 * m)
+
+        return cost + L2_reg
+
+    def compute_cost_derivative(self, values, y):
+        return values - y
+
+    def backpropagation_step(self, values, X, y):
+        m = y.shape[0]
+        params_upd = {}
+        dZ = None
+
+        for i in range(self.n_layers - 1, 0, -1):
+            if i == (self.n_layers - 1):
+                dA = self.compute_cost_derivative(values["A" + str(i)], y)
+                dZ = dA  # Derivata dell'identità = 1
+            else:
+                dA = np.dot(self.w[i + 1].T, dZ)
+                dZ = np.multiply(dA, sigmoid_derivative(values["A" + str(i)]))
+
+            if i == 1:
+                params_upd["W" + str(i)] = (1 / m) * (np.dot(dZ, X) + self.lmd * self.w[i])
+            else:
+                params_upd["W" + str(i)] = (1 / m) * (np.dot(dZ, values["A" + str(i - 1)].T) + self.lmd * self.w[i])
+
+            params_upd["B" + str(i)] = (1 / m) * np.sum(dZ, axis=1, keepdims=True)
+
+        return params_upd
+
+    def predict(self, X_test):
+        values = self.forward_propagation(X_test)
+        return values["A" + str(self.n_layers - 1)]
+
+    def compute_performance(self, X, y):
+        metrics = RegressionMetrics(self)
+        return metrics.compute_performance(X, y)
+```
+
+--------------------------------------------------------------------------------
+5.4 Main Regressione NN (from scratch)
+Fonte: FML_06/main_regression.py
+--------------------------------------------------------------------------------
+```python
+import pandas as pd
+from regression_nn import NeuralNetwork
+
+house = pd.read_csv('datasets/houses.csv')
+print(house.describe())
+
+house = house.sample(frac=1).reset_index(drop=True)
+
+x = house[['GrLivArea', 'LotArea', 'GarageArea', 'FullBath']].values
+y = house['SalePrice'].values
+
+train_index = round(len(x) * 0.8)
+
+X_train = x[:train_index]
+y_train = y[:train_index]
+X_test = x[train_index:]
+y_test = y[train_index:]
+
+mean = X_train.mean(axis=0)
+std = X_train.std(axis=0)
+
+X_train = (X_train - mean) / std
+X_test = (X_test - mean) / std
+
+nn = NeuralNetwork(layers=[X_train.shape[1], 10, 8, 1], lmd=0.01)
+nn.fit(X_train, y_train)
+print(nn.compute_performance(X_test, y_test))
+```
+
+
+================================================================================
+SEZIONE 6: MODELLI SUPERVISIONATI SCIKIT-LEARN (SVM, DECISION TREE, RANDOM FOREST)
+================================================================================
+
+--------------------------------------------------------------------------------
+6.1 Support Vector Machine (SVC) con scaling selettivo via select_dtypes
+Fonte: FML_06/SVM.py
+--------------------------------------------------------------------------------
+```python
+from sklearn import datasets
+from sklearn.model_selection import train_test_split
+from sklearn.svm import SVC
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import classification_report
+import pandas as pd
+import numpy as np
+
+# Load dataset
+data = datasets.load_iris(as_frame=True)
+X = data.data
+y = data.target
+
+# Separate continuous and categorical features
+continuous_features = X.select_dtypes(include=["float64", "int64"]).columns
+categorical_features = X.select_dtypes(exclude=["float64", "int64"]).columns
+
+# Split the data into train and test sets
+X_train_continuos_scaled, X_test_continuos_scaled, y_train, y_test = train_test_split(
+    pd.DataFrame(X), y, test_size=0.2, random_state=42
+)
+
+# Scale only continuous features
+scaler = StandardScaler()
+X_train_continuos_scaled[continuous_features] = scaler.fit_transform(X_train_continuos_scaled[continuous_features])
+X_test_continuos_scaled[continuous_features] = scaler.transform(X_test_continuos_scaled[continuous_features])
+
+# Train an SVM
+svm_model = SVC(kernel="linear", random_state=42)
+svm_model.fit(X_train_continuos_scaled, y_train)
+
+# Evaluate the model
+y_pred = svm_model.predict(X_test_continuos_scaled)
+print(classification_report(y_test, y_pred))
+```
+
+--------------------------------------------------------------------------------
+6.2 Decision Tree Classifier (stratify, overfitting check, plot_tree)
+Fonte: FML_07/decision_tree_classifier.py
+--------------------------------------------------------------------------------
+```python
+import pandas as pd
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.metrics import accuracy_score, confusion_matrix
+from sklearn.model_selection import train_test_split
+import matplotlib.pyplot as plt
+
+diabetes = pd.read_csv('./data/diabetes.csv')
+
+X = diabetes.drop(['Outcome'], axis=1).values
+y = diabetes['Outcome'].values
+
+# Hold-out stratified split
+X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=42, test_size=0.2, stratify=y)
+
+'''
+NOTA DEL CORSO: Decision Tree e Random Forest NON richiedono normalizzazione delle feature
+perché effettuano split basati solo sull'ordinamento relativo dei valori, non sulla loro scala assoluta.
+
+Iperparametri principali:
+- criterion: funzione per misurare la qualità di uno split ('entropy', 'gini')
+- min_samples_leaf: numero minimo di campioni in una foglia
+- max_depth: profondità massima dell'albero
+<< min_samples_leaf & >> max_depth  --->  more complexity (overfitting)
+>> min_samples_leaf & << max_depth  --->  less complexity (underfitting)
+'''
+
+criterion = 'entropy'
+min_samples_leaf = 2
+max_depth = 5
+clf = DecisionTreeClassifier(criterion=criterion, min_samples_leaf=min_samples_leaf,
+                             max_depth=max_depth, random_state=42)
+
+clf = clf.fit(X_train, y_train)
+y_pred = clf.predict(X_test)
+
+print(f"Accuracy TEST: {accuracy_score(y_test, y_pred)}")
+print('Confusion Matrix:\n', confusion_matrix(y_test, y_pred))
+
+# Valutazione su training set per osservare overfitting/underfitting
+y_pred_train = clf.predict(X_train)
+print(f"Accuracy TRAINING: {accuracy_score(y_train, y_pred_train)}")
+
+# Plot and save the tree
+plt.figure(figsize=(12, 8))
+plot_tree(clf, feature_names=diabetes.columns, filled=True)
+plt.savefig(f'./{criterion}_{min_samples_leaf}_{max_depth}_diabetes.png', format='png',
+            bbox_inches="tight", dpi=600)
+```
+
+--------------------------------------------------------------------------------
+6.3 Decision Tree con GridSearchCV
+Fonte: FML_07/decision_tree_classifier_grid.py
+--------------------------------------------------------------------------------
+```python
+import pandas as pd
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.metrics import accuracy_score, confusion_matrix
+from sklearn.model_selection import train_test_split, GridSearchCV
+import matplotlib.pyplot as plt
+
+diabetes = pd.read_csv('./data/diabetes.csv')
+X = diabetes.drop(['Outcome'], axis=1).values
+y = diabetes['Outcome'].values
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=42, test_size=0.2, stratify=y)
+
+param_grid = {
+    'criterion': ['entropy'],
+    'min_samples_leaf': [2, 5, 10, 20],
+    'max_depth': [5, 10, 20]
+}
+
+clf = DecisionTreeClassifier(random_state=42)
+grid_search = GridSearchCV(clf, param_grid, cv=5, scoring='accuracy', verbose=True)
+grid_search.fit(X_train, y_train)
+
+best_params = grid_search.best_params_
+print(f"Best model: {best_params}")
+
+best_model = grid_search.best_estimator_
+y_pred = best_model.predict(X_test)
+
+print(f"Accuracy on Test Set: {accuracy_score(y_test, y_pred)}")
+print('Confusion Matrix:\n', confusion_matrix(y_test, y_pred))
+
+plt.figure(figsize=(12, 8))
+plot_tree(best_model, feature_names=diabetes.columns, filled=True)
+plt.savefig(f'./{best_params["criterion"]}_{best_params["min_samples_leaf"]}_{best_params["max_depth"]}'
+            f'_diabetes.png', format='png', bbox_inches="tight", dpi=600)
+```
+
+--------------------------------------------------------------------------------
+6.4 Random Forest Classifier
+Fonte: FML_07/random_forest_classifier.py
+--------------------------------------------------------------------------------
+```python
+import pandas as pd
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score, confusion_matrix
+from sklearn.model_selection import train_test_split
+
+diabetes = pd.read_csv('./data/diabetes.csv')
+X = diabetes.drop(['Outcome'], axis=1).values
+y = diabetes['Outcome'].values
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=42, test_size=0.2, stratify=y)
+
+# >> n_estimators ---> more complexity (overfitting)
+criterion = 'entropy'
+min_samples_leaf = 2
+max_depth = 5
+clf = RandomForestClassifier(n_estimators=200, criterion=criterion, min_samples_leaf=min_samples_leaf,
+                             max_depth=max_depth, random_state=42)
+
+clf = clf.fit(X_train, y_train)
+
+y_pred = clf.predict(X_test)
+print(f"Accuracy TEST: {accuracy_score(y_test, y_pred)}")
+print('Confusion Matrix:\n', confusion_matrix(y_test, y_pred))
+
+y_pred_train = clf.predict(X_train)
+print(f"Accuracy TRAINING: {accuracy_score(y_train, y_pred_train)}")
+```
+
+
+================================================================================
+SEZIONE 7: CLUSTERING E ANOMALY DETECTION
+================================================================================
+
+--------------------------------------------------------------------------------
+7.1 Classe KMeans (from scratch)
+Fonte: FML_09/kmeans.py (Sostituisce duplicati: FML_07/kmeans.py, FML_08/kmeans.py)
+--------------------------------------------------------------------------------
+```python
+from sklearn.metrics.pairwise import euclidean_distances
+import numpy as np
+
+
+class KMeans(object):
+    def __init__(self, n_clusters=2, dist=euclidean_distances, random_state=42):
+        self.n_clusters = n_clusters
+        self.dist = dist
+        self.rstate = np.random.RandomState(random_state)
+        self.cluster_centers_ = []
+
+    def fit(self, X):
+        rint = self.rstate.randint
+
+        # Step 1: Initialize centroids by randomly selecting K unique data points from X
+        initial_indices = [rint(X.shape[0])]
+        for _ in range(self.n_clusters - 1):
+            i = rint(X.shape[0])
+            while i in initial_indices:
+                i = rint(X.shape[0])
+            initial_indices.append(i)
+        self.cluster_centers_ = X[initial_indices, :]
+
+        continue_condition = True
+
+        # Step 2: Repeat until convergence
+        while continue_condition:
+            old_centroids = self.cluster_centers_.copy()
+
+            # Step 3: Assign each data point to the nearest centroid
+            self.y_pred = np.argmin(self.dist(X, self.cluster_centers_), axis=1)
+
+            # Step 4: Update centroids as mean of assigned points
+            for i in set(self.y_pred):
+                cluster_points = X[self.y_pred == i]
+                self.cluster_centers_[i] = np.mean(cluster_points, axis=0)
+
+            # Step 5: Check convergence
+            if (old_centroids == self.cluster_centers_).all():
+                continue_condition = False
+
+    def predict(self, X):
+        distances = self.dist(X, self.cluster_centers_)
+        y_pred = np.argmin(distances, axis=1)
+        return y_pred
+```
+
+--------------------------------------------------------------------------------
+7.2 Classe KMedoids (from scratch)
+Fonte: FML_09/kmedoids.py (Sostituisce duplicato: FML_08/kmedoids.py)
+--------------------------------------------------------------------------------
+```python
+from sklearn.metrics.pairwise import euclidean_distances
+import numpy as np
+
+
+class KMedoids(object):
+    def __init__(self, n_clusters=2, dist=euclidean_distances, random_state=42):
+        self.n_clusters = n_clusters
+        self.dist = dist
+        self.rstate = np.random.RandomState(random_state)
+        self.cluster_centers_ = []
+        self.indices = []
+
+    def fit(self, X):
+        rint = self.rstate.randint
+
+        # Step 1: Initialize medoids by randomly selecting K unique data point indices
+        self.indices = [rint(X.shape[0])]
+        for _ in range(self.n_clusters - 1):
+            i = rint(X.shape[0])
+            while i in self.indices:
+                i = rint(X.shape[0])
+            self.indices.append(i)
+        self.cluster_centers_ = X[self.indices, :]
+
+        self.y_pred = np.argmin(self.dist(X, self.cluster_centers_), axis=1)
+        cost, _ = self.compute_cost(X, self.indices)
+        new_cost = cost
+        new_y_pred = self.y_pred.copy()
+        new_indices = self.indices[:]
+        initial = True
+
+        # Step 2: Iteratively swap medoids to minimize total cost
+        while (new_cost < cost) | initial:
+            initial = False
+            cost = new_cost
+            self.y_pred = new_y_pred
+            self.indices = new_indices
+
+            for k in range(self.n_clusters):
+                for r in [i for i, x in enumerate(new_y_pred == k) if x]:
+                    if r not in self.indices:
+                        indices_temp = self.indices[:]
+                        indices_temp[k] = r
+                        new_cost_temp, y_pred_temp = self.compute_cost(X, indices_temp)
+                        if new_cost_temp < new_cost:
+                            new_cost = new_cost_temp
+                            new_y_pred = y_pred_temp
+                            new_indices = indices_temp
+
+        self.cluster_centers_ = X[self.indices, :]
+
+    def compute_cost(self, X, indices):
+        y_pred = np.argmin(self.dist(X, X[indices, :]), axis=1)
+        total_cost = np.sum([
+            np.sum(self.dist(X[y_pred == i], X[[indices[i]], :]))
+            for i in set(y_pred)
+        ])
+        return total_cost, y_pred
+
+    def predict(self, X):
+        distances = self.dist(X, self.cluster_centers_)
+        y_pred = np.argmin(distances, axis=1)
+        return y_pred
+```
+
+--------------------------------------------------------------------------------
+7.3 Elbow Method (WCSS), Silhouette Score, K-Means, K-Medoids e DBSCAN
+Fonte: FML_09/wcss_dbscan.py
+Integra e sostituisce: FML_07/clustering.py, FML_08/clustering.py
+--------------------------------------------------------------------------------
+```python
+import numpy as np
+from sklearn import datasets
+from sklearn.metrics import silhouette_score
+import matplotlib.pyplot as plt
+from kmeans import KMeans
+from kmedoids import KMedoids
+from sklearn.cluster import KMeans as KMeans_scikit, DBSCAN
+
+# Step 1: Data Preparation
+proc_data, y_true = datasets.make_blobs(
+    n_samples=500,
+    n_features=2,
+    centers=4,
+    cluster_std=1,
+    center_box=(-10.0, 10.0),
+    shuffle=True,
+    random_state=88
+)
+
+# Normalize the data
+mean = np.mean(proc_data, axis=0)
+std = np.std(proc_data, axis=0)
+proc_data = (proc_data - mean) / std
+
+# Step 2: Elbow Method Implementation (from scratch K-Means)
+wcss = []
+K_range = range(1, 11)
+
+for k in K_range:
+    kmeans = KMeans(n_clusters=k, random_state=42)
+    kmeans.fit(proc_data)
+    y_pred = kmeans.predict(proc_data)
+
+    current_wcss = 0
+    for cluster in range(k):
+        cluster_points = proc_data[y_pred == cluster]
+        if cluster_points.size == 0:
+            continue
+        squared_distances = np.sum((cluster_points - kmeans.cluster_centers_[cluster]) ** 2)
+        current_wcss += squared_distances
+    wcss.append(current_wcss)
+
+plt.figure(figsize=(8, 5))
+plt.plot(K_range, wcss, 'bo-', markersize=8)
+plt.title('Elbow Method for Optimal K')
+plt.xlabel('Number of clusters K')
+plt.ylabel('Total Within-Cluster Sum of Squares (WCSS)')
+plt.xticks(K_range)
+plt.grid(True)
+plt.show()
+
+# Elbow Method con Scikit-Learn KMeans (usando inertia_)
+wcss = []
+for k in K_range:
+    kmeans_scikit = KMeans_scikit(n_clusters=k, random_state=42)
+    kmeans_scikit.fit(proc_data)
+    y_pred_scikit = kmeans_scikit.predict(proc_data)
+    wcss.append(kmeans_scikit.inertia_)  # Nota: inertia_ è già la WCSS totale
+
+plt.figure(figsize=(8, 5))
+plt.plot(K_range, wcss, 'bo-', markersize=8)
+plt.title('Elbow Method for Optimal K using Scikit-learn Kmeans implementation')
+plt.xlabel('Number of clusters K')
+plt.ylabel('Total Within-Cluster Sum of Squares (inertia)')
+plt.xticks(K_range)
+plt.grid(True)
+plt.show()
+
+# NOTA DEL CORSO: Elbow valuta solo la compattezza dei cluster, non la separazione;
+# per questo il Silhouette Score può essere una metrica migliore.
+optimal_k = 3
+
+# K-Means from scratch + Silhouette + Plot Centroids
+kmeans_optimal = KMeans(n_clusters=optimal_k, random_state=42)
+kmeans_optimal.fit(proc_data)
+y_pred_kmeans = kmeans_optimal.predict(proc_data)
+print(f"Silhouette Coefficient for K-Means with K={optimal_k}:\t{silhouette_score(proc_data, y_pred_kmeans):.4f}")
+
+plt.figure(figsize=(8, 5))
+plt.scatter(proc_data[:, 0], proc_data[:, 1], c=y_pred_kmeans, s=30, cmap='viridis')
+plt.scatter(kmeans_optimal.cluster_centers_[:, 0], kmeans_optimal.cluster_centers_[:, 1],
+            s=200, c='red', marker='X', label='Centroids')
+plt.title(f"K-Means Clustering with K={optimal_k}")
+plt.xlabel('Feature 1')
+plt.ylabel('Feature 2')
+plt.legend()
+plt.show()
+
+# K-Medoids from scratch + Silhouette + Plot Medoids
+kmedoids_obj = KMedoids(n_clusters=optimal_k, random_state=46)
+kmedoids_obj.fit(proc_data)
+y_pred_kmedoids = kmedoids_obj.predict(proc_data)
+print(f"Silhouette Coefficient for K-Medoids with K={optimal_k}:\t{silhouette_score(proc_data, y_pred_kmedoids):.4f}")
+
+plt.figure(figsize=(8, 5))
+plt.scatter(proc_data[:, 0], proc_data[:, 1], c=y_pred_kmedoids, s=30, cmap='viridis')
+plt.scatter(kmedoids_obj.cluster_centers_[:, 0], kmedoids_obj.cluster_centers_[:, 1],
+            s=200, c='red', marker='X', label='Medoids')
+plt.title(f"K-Medoids Clustering with K={optimal_k}")
+plt.xlabel('Feature 1')
+plt.ylabel('Feature 2')
+plt.legend()
+plt.show()
+
+# DBSCAN (scikit-learn)
+dbscan_obj = DBSCAN(eps=0.2, min_samples=5)
+dbscan_obj.fit(proc_data)
+y_pred_dbscan = dbscan_obj.labels_
+
+# Silhouette score requires at least 2 clusters
+if len(set(y_pred_dbscan)) > 1:
+    dbscan_silhouette = silhouette_score(proc_data, y_pred_dbscan)
+    print(f"Silhouette Coefficient for DBSCAN:\t{dbscan_silhouette:.4f}")
+else:
+    print("Silhouette Coefficient for DBSCAN:\tCannot compute silhouette score with only one cluster.")
+
+plt.figure(figsize=(8, 5))
+plt.scatter(proc_data[:, 0], proc_data[:, 1], c=y_pred_dbscan, s=30, cmap='viridis')
+plt.title("DBSCAN (scikit-learn)")
+plt.xlabel('Feature 1')
+plt.ylabel('Feature 2')
+plt.show()
+```
+
+--------------------------------------------------------------------------------
+7.4 Anomaly Detection con Gaussian Mixture Model (GMM) e t-SNE
+Fonte: FML_08/anomaly.py
+--------------------------------------------------------------------------------
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+import pandas as pd
+from sklearn.mixture import GaussianMixture
+from sklearn.manifold import TSNE
+from sklearn.model_selection import train_test_split
+from classification_metrics import ClassificationMetrics
+from sklearn.preprocessing import StandardScaler
+
+df = pd.read_csv('datasets/cardio.csv')
+
+# Training SOLO su campioni normali (y == 0); Test su rimanenti normali + anomalie (y == 1)
+zeros = df[df.y == 0]
+ones = df[df.y == 1]
+
+zeros_train, zeros_test = train_test_split(zeros, test_size=0.1)
+
+training = zeros_train.drop(columns='y').values
+test = pd.concat([zeros_test, ones]).drop(columns='y').values
+labels = np.hstack([np.zeros(zeros_test.shape[0]), np.ones(ones.shape[0])])
+
+scaler = StandardScaler()
+training = scaler.fit_transform(training)
+test = scaler.transform(test)
+
+plt.scatter(training[:, 1], training[:, 2])
+plt.show()
+
+# t-SNE solo per visualizzazione 2D
+data_complete = df.drop(columns='y').values
+labels_complete = df['y'].values
+tsne = TSNE(n_components=2)
+data_viz = tsne.fit_transform(data_complete)
+plt.scatter(data_viz[:, 0], data_viz[:, 1], c=labels_complete)
+plt.show()
+
+gmm = GaussianMixture(n_components=5, covariance_type='full')
+gmm.fit(training)
+
+print(gmm.weights_.dot(gmm.predict_proba(training).T))
+predictions = gmm.weights_.dot(gmm.predict_proba(test).T)
+
+metrics = ClassificationMetrics(gmm)
+print(metrics.compute_performance(test, labels, 0.1))
+```
+
+
+================================================================================
+SEZIONE 8: RIDUZIONE DELLA DIMENSIONALITÀ, K-FOLD MANUALE E PIPELINE AVANZATE
+================================================================================
+
+--------------------------------------------------------------------------------
+8.1 EDA + PCA + StratifiedKFold + GridSearchCV (SVC) + Learning Curve
+Fonte: FML_10/main_pca.py
+--------------------------------------------------------------------------------
+```python
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.preprocessing import FunctionTransformer, StandardScaler
+from sklearn.decomposition import PCA
+from sklearn.model_selection import train_test_split, StratifiedKFold, GridSearchCV, learning_curve
+import warnings
+from sklearn.svm import SVC
+from utils import plot_skew, plot_learning_curve, outlier_hunt
+
+warnings.filterwarnings('ignore')
+sns.set_style('whitegrid')
+
+df = pd.read_csv('data/glass.csv')
+features = df.columns[:-1].tolist()
+print(df.shape)
+print(df.head(5))
+print(df['Type'].value_counts())
+
+# EDA: Skewness, Outlier detection, Boxplot, Correlation Heatmap
+plot_skew(df[features])
+print(f'Dataset has {len(outlier_hunt(df[features]))} elements as outliers')
+
+plt.figure(figsize=(8, 6))
+sns.boxplot(df[features])
+plt.show()
+
+corr = df[features].corr()
+plt.figure(figsize=(16, 16))
+sns.heatmap(corr, cbar=True, square=True, annot=True, fmt='.2',
+            annot_kws={'size': 15}, xticklabels=features,
+            yticklabels=features, alpha=0.7, cmap='coolwarm')
+plt.show()
+
+# Drop outliers
+outlier_indices = outlier_hunt(df[features])
+df = df.drop(outlier_indices).reset_index(drop=True)
+print(df.shape)
+plot_skew(df[features])
+print(df['Type'].value_counts())
+
+X = df[features]
+y = df['Type']
+
+test_size = 0.2
+seed = 42
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=test_size, random_state=seed)
+
+# ORDINE IMPORTANTE: prima normalizzazione (StandardScaler), poi PCA!
+sc = StandardScaler()
+X_train = sc.fit_transform(X_train)
+X_test = sc.transform(X_test)
+
+# Identificazione numero componenti tramite varianza spiegata cumulativa (> 80%)
+pca = PCA(n_components=X_train.shape[1], random_state=seed)
+pca.fit(X_train)
+var_exp = pca.explained_variance_ratio_
+cum_var_exp = np.cumsum(var_exp)
+
+plt.figure(figsize=(8, 6))
+plt.bar(range(1, len(cum_var_exp) + 1), var_exp, align='center',
+        label='individual variance explained', alpha=0.7)
+plt.step(range(1, len(cum_var_exp) + 1), cum_var_exp, where='mid',
+         label='cumulative variance explained', color='red')
+plt.ylabel('Explained variance ratio')
+plt.xlabel('Principal components')
+plt.xticks(np.arange(1, len(var_exp) + 1, 1))
+plt.legend(loc='center right')
+plt.show()
+
+for i, s in enumerate(cum_var_exp):
+    print("PC" + str(i + 1), f"Cumulative variance: {cum_var_exp[i] * 100} %")
+
+pca = PCA(n_components=5, random_state=seed)
+X_train = pca.fit_transform(X_train)
+X_test = pca.transform(X_test)
+
+kfold = StratifiedKFold(n_splits=10, random_state=seed, shuffle=True)
+params = {
+    'C': [10, 50, 100],
+    'kernel': ('linear', 'rbf', 'sigmoid'),
+    'tol': [1e-2, 1e-3, 1e-4]
+}
+grid = GridSearchCV(estimator=SVC(random_state=seed), param_grid=params, cv=kfold,
+                    scoring='accuracy', verbose=1, n_jobs=-1)
+
+grid.fit(X_train, y_train)
+
+print('--------BEST SCORE----------')
+print(grid.best_score_ * 100)
+print('--------BEST PARAM----------')
+print(grid.best_params_)
+
+plt.figure(figsize=(9, 6))
+train_sizes, train_scores, test_scores = learning_curve(
+    estimator=grid.best_estimator_, X=X_train, y=y_train,
+    train_sizes=np.arange(0.1, 1.1, 0.1), cv=kfold, scoring='accuracy', n_jobs=-1
+)
+plot_learning_curve(train_sizes, train_scores, test_scores, title='Learning curve for SVC')
+```
+
+--------------------------------------------------------------------------------
+8.2 Variante con KernelPCA (calcolo varianza spiegata manuale)
+Fonte: FML_10/main_kernel.py
+Nota: caricamento, outlier removal, split, StandardScaler, GridSearchCV e
+learning_curve sono identici alla Sezione 8.1.
+--------------------------------------------------------------------------------
+```python
+from sklearn.decomposition import KernelPCA
+
+# KernelPCA non espone explained_variance_ratio_: si calcola dalla varianza delle proiezioni
+kpca = KernelPCA(n_components=X.shape[1], kernel='rbf', random_state=seed)
+kpca_transform = kpca.fit_transform(X_train)
+
+explained_variance = np.var(kpca_transform, axis=0)
+explained_variance_ratio = explained_variance / np.sum(explained_variance)
+cum_var_exp = np.cumsum(explained_variance_ratio)
+
+# Plot della varianza spiegata individuale e cumulativa identico a Sezione 8.1...
+
+pca = KernelPCA(n_components=7, kernel='rbf', random_state=seed)
+X_train = pca.fit_transform(X_train)
+X_test = pca.transform(X_test)
+```
+
+--------------------------------------------------------------------------------
+8.3 K-Fold Cross-Validation Manuale (cross_val_generator) + Grid Search Manuale
+Fonte: FML_10/main_pca_kfold.py
+Nota: sostituisce StratifiedKFold + GridSearchCV di Sezione 8.1 con
+implementazione manuale tramite generatore Python e itertools.product.
+--------------------------------------------------------------------------------
+```python
+import math
+from itertools import product
+from sklearn.metrics import accuracy_score
+from sklearn.svm import SVC
+import numpy as np
+
+
+def cross_val_generator(k, x_training, y_training):
+    for i in range(k):
+        start = int(math.floor(i * x_training.shape[0] / k))
+        stop = int(math.floor((i + 1) * x_training.shape[0] / k))
+
+        x_val_i, y_val_i = x_training[start:stop], y_training[start:stop]
+        x_train_i, y_train_i = np.delete(x_training, range(start, stop), axis=0), \
+                               np.delete(y_training, range(start, stop))
+
+        yield x_train_i, y_train_i, x_val_i, y_val_i
+
+
+# (Dopo preprocessing, split, StandardScaler e PCA come in Sezione 8.1)
+C_list = [10, 50, 100]
+kernel_list = ['linear', 'rbf', 'sigmoid']
+tol_list = [1e-2, 1e-3, 1e-4]
+
+param_grid = list(product(C_list, kernel_list, tol_list))
+k = 10
+
+best_accuracy, best_hp = 0, None
+
+for c, kernel, tol in param_grid:
+    running_accuracy, fold_accuracy = 0, 0
+    for i, sets in enumerate(cross_val_generator(k, X_train, y_train)):
+        xt, yt, xv, yv = sets
+        svm = SVC(C=c, kernel=kernel, tol=tol)
+        svm.fit(xt, yt)
+        yv_pred = svm.predict(xv)
+        acc = accuracy_score(yv, yv_pred)
+        running_accuracy += acc
+    fold_accuracy = running_accuracy / k
+
+    if fold_accuracy > best_accuracy:
+        best_accuracy = fold_accuracy
+        best_hp = (c, kernel, tol)
+
+print(f"Best params: {best_hp}, best accuracy: {best_accuracy}")
+
+# Refit sul training set completo con i best hyperparameters e valutazione su test
+svm = SVC(C=best_hp[0], kernel=best_hp[1], tol=best_hp[2])
+svm.fit(X_train, y_train)
+preds = svm.predict(X_test)
+test_acc = accuracy_score(y_test, preds)
+print(f"Final test acc: {test_acc}")
+```
+
+--------------------------------------------------------------------------------
+8.4 Pipeline Sequential (StandardScaler -> PCA -> SVC) + GridSearchCV
+Fonte: FML_10/main_pipeline.py
+Nota: evita data leakage durante la CV applicando StandardScaler e PCA dentro la Pipeline.
+--------------------------------------------------------------------------------
+```python
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+from sklearn.svm import SVC
+from sklearn.model_selection import StratifiedKFold, GridSearchCV, learning_curve
+
+# (Dopo EDA, outlier_hunt e train_test_split su X, y come in Sezione 8.1)
+pipeline = Pipeline([
+    ('sc', StandardScaler()),
+    ('pca', PCA(n_components=5, random_state=seed)),
+    ('SVC', SVC(random_state=seed))
+])
+
+kfold = StratifiedKFold(n_splits=10, random_state=seed, shuffle=True)
+params = [{
+    'SVC__C': [10, 50, 100],
+    'SVC__kernel': ('linear', 'rbf', 'sigmoid'),
+    'SVC__tol': [1e-2, 1e-3, 1e-4]
+}]
+grid = GridSearchCV(pipeline, param_grid=params, cv=kfold,
+                    scoring='accuracy', verbose=1, n_jobs=-1)
+
+grid.fit(X_train, y_train)
+
+print('--------BEST SCORE----------')
+print(grid.best_score_ * 100)
+print('--------BEST PARAM----------')
+print(grid.best_params_)
+
+train_sizes, train_scores, test_scores = learning_curve(
+    estimator=grid.best_estimator_, X=X_train, y=y_train,
+    train_sizes=np.arange(0.1, 1.1, 0.1), cv=10, scoring='accuracy', n_jobs=-1
+)
+plot_learning_curve(train_sizes, train_scores, test_scores, title='Learning curve for SVC')
+```
+
+
+================================================================================
+SEZIONE 9: PYTORCH (FONDAMENTI, TABELLARE CON K-FOLD, AUTOENCODER + EMBEDDING)
+================================================================================
+
+--------------------------------------------------------------------------------
+9.1 Fondamenti PyTorch: Tensori, Device, Autograd, Classificazione Binaria e Training Loop
+Fonte: FML_06/PyTorch_Fundamentals_FML.ipynb (struttura di codice estratta dal notebook)
+--------------------------------------------------------------------------------
+```python
+import math
+import numpy as np
+import pandas as pd
+import torch
+from torch import nn, optim
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+
+# 1. Device agnostic setup
+device = "cuda" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")
+
+# 2. Creazione tensori e operazioni base
+x_data = torch.tensor([[1, 2], [3, 4]])
+x_np = torch.from_numpy(np.array([[1, 2], [3, 4]]))
+rand_tensor = torch.rand((2, 3))
+ones_tensor = torch.ones((2, 3))
+zeros_tensor = torch.zeros((2, 3))
+# Concatenazione: torch.cat([t, t], dim=0)
+# Prodotto matriciale: t @ t.T oppure t.matmul(t.T)
+# Element-wise: t * t oppure t.mul(t)
+# Scalare Python da tensore 1-elemento: agg.item()
+
+# 3. Autograd base
+a = torch.linspace(0., 2. * math.pi, steps=25, requires_grad=True)
+b = torch.sin(a)
+# Per disabilitare tracking gradienti (es. plot o inferenza):
+# with torch.no_grad(): ...  oppure a.detach()
+# out.backward() -> gradienti su nodi foglia in a.grad
+
+# 4. Architetture nn.Module per classificazione binaria
+class SimpleNN_1(nn.Module):
+    def __init__(self, input_size, hidden_size, output_size):
+        super(SimpleNN_1, self).__init__()
+        self.fc1 = nn.Linear(input_size, hidden_size)
+        self.fc2 = nn.Linear(hidden_size, output_size)
+        self.sigmoid = nn.Sigmoid()
+
+    def forward(self, x):
+        x = self.fc1(x)
+        x = self.sigmoid(x)
+        x = self.fc2(x)
+        x = self.sigmoid(x)
+        return x
+
+
+class CircleModel(nn.Module):
+    def __init__(self, input_size, hidden_size, output_size):
+        super().__init__()
+        self.layer_1 = nn.Linear(input_size, hidden_size)
+        self.layer_2 = nn.Linear(hidden_size, hidden_size)
+        self.layer_3 = nn.Linear(hidden_size, output_size)
+        self.activation = nn.ReLU()
+        self.sigmoid = nn.Sigmoid()
+
+    def forward(self, x):
+        x = self.activation(self.layer_1(x))
+        x = self.activation(self.layer_2(x))
+        x = self.sigmoid(self.layer_3(x))
+        return x
+
+
+def accuracy_fn(y_true, y_pred):
+    correct = torch.eq(y_true, y_pred).sum().item()
+    acc = (correct / len(y_pred)) * 100
+    return acc
+
+
+# 5. Setup e Training/Evaluation Loop standard (PyTorch)
+diabetes = pd.read_csv('datasets/diabetes.csv')
+X = diabetes.drop(['Outcome'], axis=1).values
+y = diabetes['Outcome'].values
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+scaler = StandardScaler()
+X_train_std = scaler.fit_transform(X_train)
+X_test_std = scaler.transform(X_test)
+
+torch.manual_seed(42)
+model = SimpleNN_1(input_size=X.shape[1], hidden_size=50, output_size=1).to(device)
+criterion = nn.BCELoss()
+optimizer = optim.AdamW(model.parameters(), lr=0.001)  # oppure optim.SGD(model.parameters(), lr=0.01)
+
+X_train_std = torch.from_numpy(X_train_std).float().to(device)
+X_test_std = torch.from_numpy(X_test_std).float().to(device)
+y_train = torch.from_numpy(y_train).float().to(device)
+y_test = torch.from_numpy(y_test).float().to(device)
+
+epochs = 3000
+for epoch in range(epochs):
+    model.train()
+    outputs = model(X_train_std).squeeze()
+    loss = criterion(outputs, y_train)
+    preds = torch.round(outputs).float()
+    acc = accuracy_fn(y_true=y_train, y_pred=preds)
+
+    optimizer.zero_grad()
+    loss.backward()
+    optimizer.step()
+
+    model.eval()
+    with torch.inference_mode():
+        test_outputs = model(X_test_std).squeeze()
+        test_loss = criterion(test_outputs, y_test)
+        test_preds = torch.round(test_outputs).float()
+        test_acc = accuracy_fn(y_true=y_test, y_pred=test_preds)
+
+    if (epoch + 1) % 20 == 0:
+        print(f"Epoch: {epoch} | Loss: {loss:.5f}, Accuracy: {acc:.2f}% | Test loss: {test_loss:.5f}, Test acc: {test_acc:.2f}%")
+```
+
+--------------------------------------------------------------------------------
+9.2 Classe NN (nn.Module) per Regressione Tabellare con fit() integrato
+Fonte: torch_hands_on/nn.py
+--------------------------------------------------------------------------------
+```python
+import torch
+from torch import nn
+
+class NN(nn.Module):
+    def __init__(self, input_size, hidden_size, output_size, criterion, lr, l2, epochs):
+        super(NN, self).__init__()
+        self.fc1 = nn.Linear(input_size, hidden_size[0])
+        self.fc2 = nn.Linear(hidden_size[0], hidden_size[1])
+        self.fc3 = nn.Linear(hidden_size[1], output_size)
+        self.sigmoid = nn.Sigmoid()
+        self.criterion = criterion
+        self.optimizer = torch.optim.SGD(lr=lr, params=self.parameters(), weight_decay=l2)
+        self.epochs = epochs
+
+    def forward(self, x):
+        x = self.fc1(x)
+        x = self.sigmoid(x)
+        x = self.fc2(x)
+        x = self.sigmoid(x)
+        x = self.fc3(x)
+        return x
+
+    def fit(self, x_train, y_train, x_val, y_val):
+        for epoch in range(self.epochs):
+            self.train()
+            outputs = self(x_train)
+            outputs = outputs.squeeze()
+            loss = self.criterion(outputs, y_train)
+
+            self.optimizer.zero_grad()
+            loss.backward()
+            self.optimizer.step()
+
+            with torch.inference_mode():
+                self.eval()
+                val_outputs = self(x_val)
+                val_outputs = val_outputs.squeeze()
+                val_loss = self.criterion(val_outputs, y_val)
+        return val_loss
+```
+
+--------------------------------------------------------------------------------
+9.3 Main PyTorch Tabellare: LabelEncoder, Outlier Hunt, StandardScaler e K-Fold Tuning
+Fonte: torch_hands_on/main.py
+Nota: utilizza `cross_val_generator` (identico a Sezione 8.3) e `outlier_hunt` (Sezione 1.7).
+--------------------------------------------------------------------------------
+```python
+import pandas as pd
+from sklearn.preprocessing import LabelEncoder, StandardScaler
+import numpy as np
+from nn import NN
+from sklearn.model_selection import train_test_split
+import torch
+from utils import outlier_hunt
+import math
+from itertools import product
+
+np.random.seed(42)
+torch.manual_seed(42)
+
+# cross_val_generator(k, x_training, y_training) identico a Sezione 8.3
+
+df = pd.read_csv('data/ds_salaries.csv')
+print(df.columns)
+df = df.sample(frac=1).reset_index(drop=True)
+df = df.dropna().reset_index(drop=True)
+df = df.drop_duplicates().reset_index(drop=True)
+
+target = 'salary'
+X = df.drop(target, axis=1)
+y = df['salary']
+
+continuous_features = X.select_dtypes(include=["float64", "int64"]).columns
+categorical_features = X.select_dtypes(exclude=["float64", "int64"]).columns
+
+continuous_features = ['salary_in_usd']
+categorical_features = categorical_features.tolist() + ['work_year', 'remote_ratio']
+
+for col in categorical_features:
+    label_encoder = LabelEncoder()
+    X[col] = label_encoder.fit_transform(X[col])
+
+outlier_indices = outlier_hunt(X, 'salary_in_usd')
+X = X.drop(outlier_indices).reset_index(drop=True)
+y = y.drop(outlier_indices).reset_index(drop=True)
+
+x_train, x_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
+
+for col in continuous_features:
+    st = StandardScaler()
+    x_train[col] = st.fit_transform(x_train[[col]])
+    x_test[col] = st.transform(x_test[[col]])
+
+x_train, y_train = torch.from_numpy(x_train.values).float(), torch.from_numpy(y_train.values).float()
+x_test, y_test = torch.from_numpy(x_test.values).float(), torch.from_numpy(y_test.values).float()
+criterion = torch.nn.MSELoss()
+
+epochs = 100
+lr_values = [0.001, 0.01]
+l2_values = [0.1, 0.01]
+k = 5
+params = list(product(lr_values, l2_values))
+best_mse, best_hp = np.inf, None
+
+for lr, l2 in params:
+    running_mse, fold_mse = 0, 0
+    for i, sets in enumerate(cross_val_generator(k, x_train, y_train)):
+        xt, yt, xv, yv = sets
+        model = NN(input_size=x_train.shape[1], hidden_size=[5, 3], output_size=1,
+                   epochs=epochs, lr=lr, l2=l2, criterion=criterion)
+        val_metric = model.fit(xt, yt, xv, yv)
+        running_mse += val_metric
+    fold_mse = running_mse / k
+
+    print(f"current situation: {lr}, {l2}, {fold_mse}")
+
+    if fold_mse < best_mse:
+        best_mse = fold_mse
+        best_hp = (lr, l2)
+
+print(f"Best val mse: {best_mse}, best hp: {best_hp}")
+
+model = NN(input_size=x_train.shape[1], hidden_size=[5, 3], output_size=1,
+           epochs=epochs, lr=best_hp[0], l2=best_hp[1], criterion=criterion)
+test_mse = model.fit(x_train, y_train, x_test, y_test)
+print(test_mse)
+```
+
+--------------------------------------------------------------------------------
+9.4 Classe Autoencoder (nn.Module)
+Fonte: FML_11/autoencoder.py
+--------------------------------------------------------------------------------
+```python
+from torch import nn
+
+class Autoencoder(nn.Module):
+    def __init__(self, latent_dim):
+        super(Autoencoder, self).__init__()
+        # Encoder
+        self.encoder = nn.Sequential(
+            nn.Linear(28 * 28, 256),
+            nn.ReLU(),
+            nn.Linear(256, 128),
+            nn.ReLU(),
+            nn.Linear(128, latent_dim),
+            nn.ReLU()
+        )
+        # Decoder
+        self.decoder = nn.Sequential(
+            nn.Linear(latent_dim, 128),
+            nn.ReLU(),
+            nn.Linear(128, 256),
+            nn.ReLU(),
+            nn.Linear(256, 28 * 28),
+            nn.Sigmoid()  # Output values in range [0, 1]
+        )
+
+    def encode(self, x):
+        # Flatten the input
+        x = x.view(x.size(0), -1)
+        encoded = self.encoder(x)
+        return encoded
+
+    def decode(self, encoded):
+        decoded = self.decoder(encoded)
+        # Reshape to original image dimensions
+        decoded = decoded.view(decoded.size(0), 1, 28, 28)
+        return decoded
+
+    def forward(self, x):
+        encoded = self.encode(x)
+        decoded = self.decode(encoded)
+        return decoded
+```
+
+--------------------------------------------------------------------------------
+9.5 Main Autoencoder su FashionMNIST (DataLoader) + Estrazione Embedding per SVC
+Fonte: FML_11/main.py
+--------------------------------------------------------------------------------
+```python
+import numpy as np
+import torch
+import torch.nn as nn
+import torch.optim as optim
+from torchvision import datasets, transforms
+from torch.utils.data import DataLoader
+import matplotlib.pyplot as plt
+from autoencoder import Autoencoder
+from sklearn.svm import SVC
+from sklearn.metrics import classification_report
+from tqdm import tqdm
+
+device = torch.device("mps") if torch.backends.mps.is_available() else torch.device("cpu")
+
+# Hyperparameters
+batch_size = 128
+learning_rate = 0.001
+epochs = 100
+latent_dim = 64
+
+transform = transforms.Compose([
+    transforms.ToTensor(),
+    transforms.Normalize((0.5,), (0.5,))
+])
+
+# Load FashionMNIST Dataset
+train_dataset = datasets.FashionMNIST(
+    root="./data", train=True, download=True, transform=transform
+)
+test_dataset = datasets.FashionMNIST(
+    root="./data", train=False, download=True, transform=transform
+)
+
+train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True)
+test_loader = DataLoader(test_dataset, batch_size=batch_size, shuffle=False)
+
+# Model, Loss, Optimizer
+model = Autoencoder(latent_dim).to(device)
+criterion = nn.MSELoss()
+optimizer = optim.Adam(model.parameters(), lr=learning_rate)
+
+# Autoencoder Training Loop
+for epoch in tqdm(range(epochs)):
+    model.train()
+    total_loss = 0
+    for images, _ in train_loader:
+        outputs = model(images.to(device))
+        loss = criterion(outputs, images.to(device))
+
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+
+        total_loss += loss.item()
+
+    print(f"Epoch [{epoch + 1}/{epochs}], Loss: {total_loss / len(train_loader):.4f}")
+
+# Evaluate on Test Data & Visualize Original vs Reconstructed Images
+model.eval()
+with torch.no_grad():
+    for images, _ in test_loader:
+        outputs = model(images.to(device))
+        break  # Display only one batch
+
+n = 10
+plt.figure(figsize=(10, 4))
+for i in range(n):
+    plt.subplot(2, n, i + 1)
+    plt.imshow(images[i].squeeze().cpu(), cmap='gray')
+    plt.axis('off')
+
+    plt.subplot(2, n, i + 1 + n)
+    plt.imshow(outputs[i].squeeze().cpu(), cmap='gray')
+    plt.axis('off')
+
+plt.tight_layout()
+plt.show()
+
+# Feature Extraction (Latent Embeddings) + Downstream SVC Classifier
+X_train = []
+y_train = []
+
+with torch.no_grad():
+    for images, labels in tqdm(train_loader, desc='Extracting Train Features'):
+        embeddings = model.encode(images.to(device))
+        X_train.append(embeddings.detach().cpu().numpy())
+        y_train.append(labels.cpu().numpy())
+
+X_train = np.concatenate(X_train, axis=0)
+y_train = np.concatenate(y_train, axis=0)
+
+classifier = SVC()
+classifier.fit(X_train, y_train)
+
+all_labels = []
+all_preds = []
+
+with torch.no_grad():
+    for images, labels in tqdm(test_loader):
+        embeddings = model.encode(images.to(device))
+        embeddings = embeddings.detach().cpu().numpy()
+        labels = labels.numpy()
+        y_pred = classifier.predict(embeddings)
+
+        all_labels.extend(labels)
+        all_preds.extend(y_pred)
+
+print(classification_report(all_labels, all_preds))
+```
